@@ -1,5 +1,6 @@
 # Lindiwe Dlomo: XR portfolio
 
+
 A portfolio site with four WebXR projects that run in a desktop browser, on a phone and in a VR headset: one that teaches, one that entertains, one that simulates and one that prepares you for work.
 
 **Live site:** `https://lindiwed-collab.github.io/AR-VR-Portfolio/`
@@ -15,6 +16,12 @@ A portfolio site with four WebXR projects that run in a desktop browser, on a ph
 | **XR Interview Simulator** | A seated interview practice room with an animated interviewer and a performance report | [`XR-Interview-Simulator/`](XR-Interview-Simulator/) |
 
 Each project is a self-contained folder with its own `index.html`, `README.md`, bundled A-Frame library and screenshots, so any of them can also live in its own repository.
+
+A portfolio site with one featured project: **Digital Skills Lab**, a WebXR learning prototype that runs in a desktop browser, on a phone, in a VR headset, and in AR on supported devices.
+
+**Live site:** `https://arvrportfolio-xi.vercel.app/`
+
+
 
 ## What Digital Skills Lab is
 

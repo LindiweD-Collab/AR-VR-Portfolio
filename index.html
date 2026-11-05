@@ -13,23 +13,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-<!--
-  ════════════════════════════════════════════════════════════════
-  HOW TO EDIT THIS PORTFOLIO — everything lives in the CONFIG block
-  at the bottom of this file (search for "CONFIG"). You do not need
-  to touch the HTML or CSS.
-
-    1. SHOWREEL.url  → paste your YouTube / Vimeo / Google Drive link
-                       (must be set to Public or "Anyone with the link").
-    2. PROJECTS      → one entry per project. Add, remove or reorder.
-    3. Anything left empty is simply not shown, so nothing looks unfinished.
-
-  HOSTING: this is a single file. Upload it to GitHub Pages, Netlify,
-  Vercel, or your TechBridge site, then open the link in a private
-  window to confirm it is public before you submit it.
-  ════════════════════════════════════════════════════════════════
--->
-
 <style>
   :root {
     --paper:  #eceaf6;
@@ -162,6 +145,63 @@
   dialog iframe, dialog video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   dialog .close { position: absolute; top: 10px; right: 10px; z-index: 3; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--white); color: var(--ink); font-size: 1.4rem; line-height: 1; cursor: pointer; }
   [hidden] { display: none !important; }
+
+
+  .svg-icon {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin-right: 7px;
+  color: #469bd1;
+  filter: drop-shadow(0 0 5px rgba(70, 155, 209, 0.35));
+}
+
+.svg-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Modern breathing/pulse effect */
+.svg-icon.pulse {
+  animation: iconPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 3px rgba(70, 155, 209, 0.25));
+  }
+
+  50% {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 10px rgba(70, 155, 209, 0.75));
+  }
+}
+
+/* Interactive hover */
+.svg-icon:hover {
+  transform: scale(1.25) rotate(-4deg);
+  color: #7c3aed;
+  filter: drop-shadow(0 0 12px rgba(124, 58, 237, 0.8));
+}
+
+/* Keep role icons nicely spaced */
+.profile-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: 10px;
+}
+
 </style>
 </head>
 
@@ -264,28 +304,32 @@
 </dialog>
 
 <script>
-/* ═════════════════════════════════════════════════════════════
-   CONFIG — edit only this block
-   ═════════════════════════════════════════════════════════════ */
+
 
 const PROFILE = {
   name: 'Lindiwe Dlomo',
-  role: 'Software Developer, Business Analyst and XR Designer',
+
+  role: '~ Software Developer · ~ Business Analyst · ~ XR Designer',
+
   statement:
     'I build software and design immersive VR and AR experiences, turning real learning and business needs into things people can step into.',
+
   email: 'lindiwed@techbridgeinnovations.co.za',
+
+  cell: '0761097412',
+
   linkedin: 'https://linkedin.com/in/lindiwedlomo-b50050b8',
+
   github: 'https://github.com/LindiweD-Collab',
+
   location: 'Johannesburg, South Africa',
 };
 
-/* Paste your showreel link here. YouTube, Vimeo, Google Drive and direct .mp4
-   links all work. Leave url empty to hide the showreel button.
-   Sharing must be Public (or "Anyone with the link"). */
 const SHOWREEL = {
   url: '',
   caption: 'Showreel',
 };
+
 
 /* One object per project. Empty fields are not shown.
    category must be one of: 'XR / VR', 'Game Design', 'Animation', 'Interactive'.
@@ -308,11 +352,15 @@ const SHOWREEL = {
      links: [{ label: 'Play it', url: 'https://...' }, { label: 'Source code', url: 'https://github.com/...' }]
    }
 */
+
 const PROJECTS = [
   {
     title: 'Immersive VR and AR learning experiences',
     category: 'XR / VR',
-    year: '2024',
+
+
+    year: '2026',
+
     org: 'TechBridge Innovations',
     role: 'XR designer',
     summary:
@@ -334,6 +382,7 @@ const PROJECTS = [
     ],
     links: [{ label: 'Launch the prototype', url: 'xr-lab/' }],
   },
+
   {
     title: 'XR Office Panic',
     category: 'Game Design',
@@ -362,6 +411,7 @@ const PROJECTS = [
       { label: 'Source code', url: 'https://github.com/LindiweD-Collab/AR-VR-Portfolio/tree/main/XR-Office-Panic' },
     ],
   },
+
   {
     title: 'XR Emergency Response',
     category: 'XR / VR',
@@ -417,6 +467,7 @@ const PROJECTS = [
       { label: 'Source code', url: 'https://github.com/LindiweD-Collab/AR-VR-Portfolio/tree/main/XR-Interview-Simulator' },
     ],
   },
+
 ];
 
 const SKILL_GROUPS = [
@@ -432,9 +483,6 @@ const ABOUT = [
   'I am studying Business Analysis and Data at the International University of Applied Sciences, and I completed a Software Development learnership with Umuzi. My certifications include IBM DevOps, Google Data Analytics and Google Business Intelligence.',
 ];
 
-/* ═════════════════════════════════════════════════════════════
-   RENDERING — no need to edit below this line
-   ═════════════════════════════════════════════════════════════ */
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -463,7 +511,6 @@ function mediaHTML(embed) {
     : `<iframe src="${esc(embed.src)}" title="Video" allow="${allow}" allowfullscreen loading="lazy"></iframe>`;
 }
 
-/* Scene art used when a project has no image yet */
 const SCENES = {
   'XR / VR': '<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect fill="currentColor" fill-opacity=".14" x="6" y="12" width="84" height="38" rx="14"/><path d="M30 31a8 8 0 1 0 0 .01M66 31a8 8 0 1 0 0 .01M38 31h20"/></svg>',
   'Game Design': '<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" fill-opacity=".14" d="M24 14h48c9 0 16 7 16 16v10c0 7-5 12-11 12-5 0-7-3-10-6l-3-3H32l-3 3c-3 3-5 6-10 6-6 0-11-5-11-12V30c0-9 7-16 16-16Z"/><path d="M26 28v14M19 35h14"/><circle cx="66" cy="31" r="2.6" fill="currentColor"/><circle cx="76" cy="38" r="2.6" fill="currentColor"/></svg>',
@@ -472,7 +519,6 @@ const SCENES = {
 };
 const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>';
 
-/* Hero text */
 $('hero-name').textContent = PROFILE.name;
 $('hero-role').textContent = PROFILE.role;
 $('hero-statement').textContent = PROFILE.statement;
@@ -502,9 +548,9 @@ if (reel) {
 
 /* Projects */
 const projects = PROJECTS.filter((p) => p && p.title);
-$('work-intro').textContent = projects.length
-  ? 'Four WebXR projects: one that teaches, one that entertains, one that simulates and one that prepares you for work.'
-  : 'Projects are being added.';
+   $('work-intro').textContent = projects.length
+     ? 'Four WebXR projects: one that teaches, one that entertains, one that simulates and one that prepares you for work.'
+     : 'Projects are being added.';
 
 const categories = [...new Set(projects.map((p) => p.category).filter(Boolean))];
 let activeCat = 'All';
