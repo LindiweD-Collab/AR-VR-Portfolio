@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>XR Emergency Response | Workplace fire safety simulation</title>
+<meta name="description" content="A WebXR workplace fire-safety simulation. Identify the emergency, tackle the fire safely, choose the right exit, help a colleague and reach the assembly point. Plays on a laptop, a phone or a VR headset." />
+<style>
+  :root { --navy:#1B2A41; --orange:#FF6B1A; --red:#E63946; --yellow:#FFD60A; --green:#1FB86B; --blue:#2D7FF9; --paper:#FFFFFF; --grey:#E8EEF5; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #DDE7F0; color: var(--navy);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .hidden { display: none !important; }
+  #ui { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+  button { font-family: inherit; cursor: pointer; }
+  .hazard { height: 12px; background: repeating-linear-gradient(-45deg, var(--yellow) 0 14px, var(--navy) 14px 28px); }
+  .card { pointer-events: auto; background: var(--paper); border: 3px solid var(--navy); border-radius: 14px; box-shadow: 0 6px 0 rgba(27,42,65,0.9); padding: 10px 14px; }
+  .btn { font-weight: 800; font-size: 0.95rem; color: #fff; background: var(--navy); border: 0; border-radius: 10px; padding: 9px 15px; box-shadow: 0 4px 0 #0b1320; transition: transform .08s, box-shadow .08s; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 5px 0 #0b1320; } .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0b1320; }
+  .btn.big { font-size: 1.3rem; padding: 15px 34px; background: var(--red); box-shadow: 0 6px 0 #8f1b25; border-radius: 14px; }
+  .btn.green { background: var(--green); box-shadow: 0 4px 0 #0c7a45; }
+  .btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+  #alert { position: absolute; top: 0; left: 0; right: 0; text-align: center; pointer-events: none; }
+  #alert .bar { display: inline-block; margin-top: 12px; padding: 8px 26px; border-radius: 12px; font-weight: 900; letter-spacing: 0.08em; font-size: 1.05rem; color: #fff; background: var(--red); border: 3px solid var(--navy); animation: pulse 0.9s ease-in-out infinite; }
+  #alert .bar.calm { background: var(--green); animation: none; }
+  @keyframes pulse { 0%,100% { transform: scale(1); background: var(--red); } 50% { transform: scale(1.04); background: #ff5260; } }
+  #hud-left { position: absolute; top: 14px; left: 14px; width: 290px; display: flex; flex-direction: column; gap: 12px; }
+  #hud-right { position: absolute; top: 14px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+  .obj small { display: block; font-weight: 800; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--orange); }
+  .obj b { display: block; font-size: 1.02rem; line-height: 1.25; margin-top: 2px; }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: flex; gap: 9px; align-items: center; padding: 4px 0; font-weight: 700; font-size: 0.86rem; color: #6b7a90; }
+  .steps li .dot { flex: 0 0 18px; height: 18px; border-radius: 50%; border: 3px solid #b5c0cf; background: #fff; display: grid; place-items: center; font-size: 11px; line-height: 1; color: #fff; }
+  .steps li.now { color: var(--navy); } .steps li.now .dot { border-color: var(--orange); background: var(--orange); }
+  .steps li.done { color: #8a97aa; text-decoration: line-through; } .steps li.done .dot { border-color: var(--green); background: var(--green); }
+  .clock { text-align: right; font-weight: 800; } .clock .t { display: block; font-size: 1.9rem; letter-spacing: 1px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .clock small { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7a90; }
+  .meter { height: 10px; border-radius: 6px; background: #dfe6ef; overflow: hidden; margin-top: 6px; } .meter i { display: block; height: 100%; width: 0; background: #7a7f88; transition: width .6s; }
+  .row-actions { display: flex; gap: 8px; pointer-events: auto; } .row-actions .btn { padding: 6px 11px; font-size: 0.8rem; box-shadow: 0 3px 0 #0b1320; }
+  #toast { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(20px); max-width: min(640px, 90vw); text-align: center; font-weight: 800; font-size: 1.02rem; line-height: 1.3;
+    background: var(--paper); border: 3px solid var(--navy); border-left-width: 10px; border-radius: 12px; padding: 12px 20px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); } #toast.good { border-color: var(--green); } #toast.bad { border-color: var(--red); } #toast.info { border-color: var(--blue); }
+  .screen { position: absolute; inset: 0; display: grid; padding: 18px; background: rgba(27,42,65,0.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); pointer-events: auto; overflow-y: auto; }
+  .panel { margin: auto; width: min(640px, 100%); background: var(--paper); border: 4px solid var(--navy); border-radius: 18px; overflow: hidden; text-align: center; box-shadow: 0 10px 0 rgba(0,0,0,0.35); }
+  .panel .body { padding: 24px 26px 24px; }
+  .sign { display: inline-flex; align-items: center; gap: 10px; background: var(--red); color: #fff; font-weight: 900; letter-spacing: 0.08em; padding: 6px 16px; border-radius: 10px; font-size: 0.85rem; text-transform: uppercase; }
+  h1.title { margin: 14px 0 4px; font-size: clamp(2rem, 7vw, 3.3rem); line-height: 1; font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; }
+  h1.title em { font-style: normal; color: var(--red); }
+  .lead { font-size: 1.1rem; font-weight: 600; margin: 12px 0 16px; color: #3b4a62; }
+  .how { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; text-align: left; margin: 16px 0 20px; font-size: 0.85rem; font-weight: 600; }
+  .how div { background: var(--grey); border-left: 5px solid var(--orange); border-radius: 8px; padding: 8px 11px; line-height: 1.35; } .how b { display: block; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--orange); }
+  .fine { margin-top: 14px; font-size: 0.78rem; color: #6b7a90; font-weight: 600; line-height: 1.4; }
+  .report { text-align: left; margin: 10px 0 4px; } .report .r { display: flex; justify-content: space-between; align-items: center; padding: 9px 4px; border-bottom: 2px dashed #d3dbe6; font-weight: 700; } .report .r:last-child { border-bottom: 0; }
+  .report .ok { color: var(--green); font-weight: 900; } .report .no { color: var(--red); font-weight: 900; }
+  .finalbox { margin: 14px 0 6px; background: var(--navy); color: #fff; border-radius: 12px; padding: 14px; } .finalbox .s { font-size: 2.6rem; font-weight: 900; line-height: 1; } .finalbox .lvl { margin-top: 6px; display: inline-block; font-weight: 900; letter-spacing: 0.08em; padding: 3px 14px; border-radius: 8px; background: var(--green); }
+  .review { text-align: left; background: #FFF6E5; border-left: 6px solid var(--orange); border-radius: 8px; padding: 10px 14px; margin: 14px 0 6px; font-size: 0.86rem; font-weight: 600; line-height: 1.45; } .review b { display: block; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--orange); margin-bottom: 4px; } .review li { margin-bottom: 4px; }
+  #help { position: absolute; top: 74px; right: 14px; width: min(340px, 92vw); font-size: 0.86rem; line-height: 1.5; font-weight: 600; } #help h2 { margin: 0 0 6px; font-size: 1rem; } #help ul { margin: 0; padding-left: 18px; } #help li { margin-bottom: 4px; }
+  #stick { position: absolute; left: 26px; bottom: 30px; width: 124px; height: 124px; border-radius: 50%; background: rgba(255,255,255,0.6); border: 3px solid var(--navy); pointer-events: auto; touch-action: none; }
+  #knob { position: absolute; left: 36px; top: 36px; width: 52px; height: 52px; border-radius: 50%; background: var(--orange); border: 3px solid var(--navy); }
+  .credit { position: absolute; left: 14px; bottom: 10px; font-size: 0.72rem; font-weight: 800; color: #fff; text-shadow: 1px 1px 0 var(--navy); pointer-events: none; }
+  @media (max-width: 760px) { #hud-left { width: 178px; top: 54px; left: 10px; } #hud-right { top: 54px; right: 10px; gap: 8px; } #steps-card, .credit, #btn-sound, #btn-restart { display: none; } .obj b { font-size: 0.86rem; } .clock .t { font-size: 1.3rem; } #toast { bottom: 176px; font-size: 0.9rem; } #alert .bar { font-size: 0.8rem; padding: 6px 14px; } }
+  @media (prefers-reduced-motion: reduce) { #alert .bar { animation: none; } }
+  .a-enter-vr-button, .a-enter-ar-button { z-index: 11; }
+</style>
+<script src="assets/aframe.min.js"></script>
+</head>
+
+<body>
+<div id="ui">
+  <div id="hud" class="hidden">
+    <div id="alert"><span class="bar" id="alert-bar">ALERT: FIRE DETECTED</span></div>
+    <div id="hud-left">
+      <div class="card obj"><small>Objective</small><b id="h-obj">Find where the smoke is coming from</b></div>
+      <div class="card" id="steps-card">
+        <ul class="steps" id="steps">
+          <li data-s="find"><span class="dot"></span>Find the source</li>
+          <li data-s="alarm"><span class="dot"></span>Raise the alarm</li>
+          <li data-s="fight"><span class="dot"></span>Deal with the fire safely</li>
+          <li data-s="exit"><span class="dot"></span>Leave by the safest route</li>
+          <li data-s="help"><span class="dot"></span>Help your colleague</li>
+          <li data-s="assembly"><span class="dot"></span>Reach the assembly point</li>
+        </ul>
+      </div>
+    </div>
+    <div id="hud-right">
+      <div class="card clock"><small>Response time</small><span class="t" id="h-time">0:00</span><small>Smoke level</small><div class="meter"><i id="h-smoke"></i></div></div>
+      <div class="row-actions"><button class="btn" id="btn-help" type="button" aria-expanded="false">Help</button><button class="btn" id="btn-sound" type="button" aria-pressed="true">Sound: on</button><button class="btn" id="btn-restart" type="button">Restart</button></div>
+    </div>
+    <div class="card hidden" id="help" role="region" aria-label="How to play">
+      <h2>How to play</h2>
+      <ul>
+        <li><b>Laptop:</b> WASD or arrow keys to move, drag to look, click to interact.</li>
+        <li><b>Phone:</b> thumb stick to move, drag to look, tap to interact.</li>
+        <li><b>VR headset:</b> press the VR button. Left stick moves, right stick turns, trigger interacts.</li>
+        <li>Follow the objective at the top left. Wrong choices cost you points, and the smoke keeps spreading.</li>
+      </ul>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="stick" class="hidden" aria-hidden="true"><div id="knob"></div></div>
+  </div>
+
+  <div id="intro" class="screen">
+    <div class="panel"><div class="hazard"></div>
+      <div class="body">
+        <span class="sign">&#9888; Safety training simulation</span>
+        <h1 class="title">XR Emergency <em>Response</em></h1>
+        <p class="lead">It is an ordinary Tuesday at the office. Then the smoke detector starts to beep.</p>
+        <div class="how">
+          <div><b>Your job</b>Identify the emergency, tackle it safely, get everyone out</div>
+          <div><b>You will</b>Choose an extinguisher, pick an exit, help a colleague, reach the assembly point</div>
+          <div><b>Controls</b>WASD to move, drag to look, click to interact. VR supported.</div>
+        </div>
+        <button class="btn big" id="btn-enter" type="button">Start the drill</button>
+        <p class="fine">A training demo for learning and portfolio purposes. It is not a substitute for official fire safety training. Always follow your own workplace's procedures.</p>
+      </div><div class="hazard"></div>
+    </div>
+  </div>
+
+  <div id="outro" class="screen hidden">
+    <div class="panel"><div class="hazard"></div>
+      <div class="body">
+        <span class="sign" style="background:var(--navy)">Emergency report</span>
+        <div class="report" id="o-report"></div>
+        <div class="finalbox"><div style="font-size:.78rem;letter-spacing:.1em;font-weight:800;opacity:.8">FINAL SCORE</div><div class="s" id="o-score">0%</div><span class="lvl" id="o-level">SAFETY READY</span></div>
+        <div class="review hidden" id="o-review"><b>Review these</b><ul id="o-review-list" style="margin:0;padding-left:18px"></ul></div>
+        <div style="margin-top:16px"><button class="btn big green" id="btn-again" type="button">Run the drill again</button></div>
+      </div><div class="hazard"></div>
+    </div>
+  </div>
+  <div class="credit">Prototype by Lindiwe Dlomo, TechBridge Innovations</div>
+</div>
+
+<a-scene id="scene" background="color: #BFD7EA" renderer="antialias: true" loading-screen="backgroundColor: #1B2A41; dotsColor: #FF6B1A"
+  webxr="optionalFeatures: local-floor, bounded-floor, hit-test, dom-overlay; overlayElement: #ui" vr-mode-ui="enabled: true">
+  <a-entity id="amb" light="type: hemisphere; color: #ffffff; groundColor: #ffffff; intensity: 2.4"></a-entity>
+  <a-entity light="type: directional; color: #ffffff; intensity: 1.0" position="3 7 4"></a-entity>
+  <a-entity id="world"></a-entity>
+  <a-entity id="rig" position="-0.5 0 0.2" rotation="0 104 0" rig-move>
+    <a-entity id="cam" camera="fov: 72; near: 0.05; far: 120" look-controls="pointerLockEnabled: false" position="0 1.6 0"></a-entity>
+    <a-entity id="lhand" laser-controls="hand: left" raycaster="objects: .clickable; far: 10; showLine: true"></a-entity>
+    <a-entity id="rhand" laser-controls="hand: right" raycaster="objects: .clickable; far: 10; showLine: true"></a-entity>
+  </a-entity>
+  <a-entity cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .clickable; far: 16"></a-entity>
+</a-scene>
+
+<script>
+(function () {
+  'use strict';
+  const THREE = AFRAME.THREE;
+  const scene = document.getElementById('scene'), world = document.getElementById('world'), rig = document.getElementById('rig'), camEl = document.getElementById('cam');
+  const $ = (id) => document.getElementById(id);
+
+  /* ═══════════ Settings you can tweak ═══════════ */
+  const SMOKE_FULL_SECONDS = 240;   // seconds until the office is full of smoke if nothing is done
+  const TIME_TARGET = 180;          // finish within this many seconds for a full time score
+  const TIME_ZERO = 480;            // time at which the time score reaches zero
+
+  const C = { navy: '#1B2A41', orange: '#FF6B1A', red: '#E63946', yellow: '#FFD60A', green: '#1FB86B', blue: '#2D7FF9', paper: '#FFFFFF', grey: '#E8EEF5', wall: '#EEF3F9', concrete: '#C9D3DF', steel: '#98A5B6' };
+  const FONT = '"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif';
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+  const setFont = (ctx, size, weight, fam) => { ctx.font = `${weight || 700} ${size}px ${fam || FONT}`; };
+
+  /* ═══════════ State ═══════════ */
+  const TAGS = ['identify', 'firstAction', 'extinguisher', 'pass', 'route', 'colleague', 'warden', 'q1', 'q2', 'q3'];
+  const TAG_LABEL = { identify: 'Identify the emergency', firstAction: 'First action', extinguisher: 'Extinguisher type', pass: 'PASS technique', route: 'Evacuation route', colleague: 'Helping a colleague', warden: 'Reporting to the warden', q1: 'Safety question 1', q2: 'Safety question 2', q3: 'Safety question 3' };
+  const S = { gen: 0 };
+  function freshState() {
+    Object.assign(S, { started: false, ended: false, step: 'find', t: 0, smoke: 0, alarm: false, fireOut: false, exitOpen: false, sam: 'seated', samArrived: false,
+      D: {}, review: [], routeClean: true, locked: false, atAssembly: false });
+    TAGS.forEach((t) => { S.D[t] = { wrong: 0, done: false, first: false }; });
+  }
+  freshState();
+  const live = () => S.started && !S.ended;
+  const later = (fn, ms) => { const g = S.gen; return setTimeout(() => { if (g === S.gen) fn(); }, ms); };
+
+  /* ═══════════ Sound ═══════════ */
+  let ac = null, muted = false;
+  function tone(f, d, type, v, delay, to) {
+    if (muted) return;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+      g.gain.setValueAtTime(v || 0.04, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d); } catch (e) { /* optional */ }
+  }
+  const sfx = { click: () => tone(520, 0.06, 'triangle', 0.045), good: () => { tone(660, 0.11); tone(880, 0.16, 'sine', 0.045, 0.1); }, bad: () => tone(200, 0.3, 'sawtooth', 0.03, 0, 100),
+    detector: () => { tone(3000, 0.12, 'square', 0.012); tone(3000, 0.12, 'square', 0.012, 0.2); }, siren: () => { tone(620, 0.34, 'square', 0.02, 0, 880); tone(880, 0.34, 'square', 0.02, 0.36, 620); },
+    spray: () => tone(1800, 0.25, 'sawtooth', 0.012, 0, 700), win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'sine', 0.045, i * 0.11)) };
+
+  /* ═══════════ Helpers (same toolkit as the other projects) ═══════════ */
+  const mk = (tag, attrs) => { const e = document.createElement(tag); if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  const add = (p, e) => { p.appendChild(e); return e; };
+  const P = (x, y, z) => `${x} ${y} ${z}`;
+  const rnd = (() => { let s = 777; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  function solid(tag, parent, x, y, z, dims, color, extra) { return add(parent, mk(tag, Object.assign({ position: P(x, y, z), material: `color: ${color}; roughness: 0.85; metalness: 0.03` }, dims, extra || {}))); }
+  const box = (p, x, y, z, w, h, d, color, extra) => solid('a-box', p, x, y, z, { width: w, height: h, depth: d }, color, extra);
+  const cyl = (p, x, y, z, r, h, color, extra) => solid('a-cylinder', p, x, y, z, { radius: r, height: h }, color, extra);
+  const ball = (p, x, y, z, r, color, extra) => solid('a-sphere', p, x, y, z, { radius: r }, color, extra);
+  const blob = (p, x, z, rx, rz) => add(p, mk('a-circle', { position: P(x, 0.014, z), rotation: '-90 0 0', radius: 1, scale: `${rx} ${rz} 1`, material: 'shader: flat; color: #1b2a3a; opacity: 0.16; transparent: true; depthWrite: false' }));
+  const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function card(ctx, x, y, w, h, r, fill, border, lw) { rr(ctx, x, y, w, h, r); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = lw || 5; ctx.strokeStyle = border || C.navy; ctx.stroke(); }
+  function wrap(ctx, text, x, y, maxW, lh) { const words = String(text).split(' '); let line = '', yy = y; for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, yy); line = w; yy += lh; } else line = t; } if (line) { ctx.fillText(line, x, yy); yy += lh; } return yy; }
+  function fit(ctx, text, maxW, size, weight, fam) { let s = size; setFont(ctx, s, weight, fam); while (ctx.measureText(text).width > maxW && s > 10) { s -= 1; setFont(ctx, s, weight, fam); } return s; }
+  function texFrom(canvas, o) { const t = new THREE.CanvasTexture(canvas); if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (o && o.repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(o.repeat[0], o.repeat[1]); } return t; }
+  function useTexture(el, tex, toneMapped) { el.addEventListener('loaded', () => { const m = el.getObject3D('mesh'); if (!m) return; m.material.map = tex; if (toneMapped === false) m.material.toneMapped = false; m.material.needsUpdate = true; }); return el; }
+  function canvasPlane(parent, x, y, z, w, h, canvas, o) { o = o || {}; const e = mk('a-plane', { position: P(x, y, z), width: w, height: h, rotation: o.rotation || '0 0 0', material: 'shader: flat; transparent: true; side: ' + (o.side || 'front') }); useTexture(e, texFrom(canvas), false); return add(parent, e); }
+
+  const REG = [];
+  const setCursor = (c) => { if (scene.canvas) scene.canvas.style.cursor = c; };
+  function clickable(e, onClick, o) {
+    o = o || {}; e.classList.add('clickable'); e.opLabel = o.label || ''; REG.push(e);
+    e.addEventListener('click', () => { if (!live()) return; sfx.click(); onClick(e); });
+    e.addEventListener('mouseenter', () => { if (!live()) return; setCursor('pointer'); const m = e.getObject3D('mesh'); if (m && m.material && m.material.emissive) { m.material.emissive.set('#ffffff'); m.material.emissiveIntensity = 0.3; } });
+    e.addEventListener('mouseleave', () => { setCursor(''); const m = e.getObject3D('mesh'); if (m && m.material && m.material.emissive) m.material.emissiveIntensity = 0; });
+    return e;
+  }
+  function makePanel(parent, o) {
+    const ppm = o.ppm || 500, c = cv(Math.round(o.w * ppm), Math.round(o.h * ppm)), ctx = c.getContext('2d');
+    const el = mk('a-plane', { width: o.w, height: o.h, position: P(o.x || 0, o.y || 0, o.z || 0), rotation: `0 ${o.ry || 0} 0`, material: 'shader: flat; transparent: true; fog: false; side: front' });
+    const st = Object.assign({ hover: false }, o.state || {}); let tex = null; el.state = st;
+    el.redraw = (extra) => { if (extra) Object.assign(st, extra); c.width = c.width; o.draw(ctx, c.width, c.height, st); if (tex) tex.needsUpdate = true; };
+    el.addEventListener('loaded', () => { const m = el.getObject3D('mesh'); tex = texFrom(c); m.material.map = tex; m.material.toneMapped = false; m.material.needsUpdate = true; });
+    if (o.onClick) {
+      el.classList.add('clickable'); el.opLabel = o.label || ''; REG.push(el); const hs = o.hoverScale || 1.04;
+      el.addEventListener('mouseenter', () => { if (!live()) return; st.hover = true; setCursor('pointer'); el.object3D.scale.set(hs, hs, 1); el.redraw(); });
+      el.addEventListener('mouseleave', () => { st.hover = false; setCursor(''); el.object3D.scale.set(1, 1, 1); el.redraw(); });
+      el.addEventListener('click', () => { if (!live()) return; sfx.click(); o.onClick(el); });
+    }
+    el.redraw(); add(parent, el); return el;
+  }
+  const removeEl = (e) => { if (e && e.parentNode) { const i = REG.indexOf(e); if (i > -1) REG.splice(i, 1); e.parentNode.removeChild(e); } };
+
+  /* ═══════════ Movement ═══════════ */
+  const OBST = [];
+  const obstacle = (x, z, hw, hd, tag) => { const o = { x, z, hw, hd, tag }; OBST.push(o); return o; };
+  const PR = 0.3;
+  function inside(x, z) {
+    if (Math.abs(x) <= 7.65 && Math.abs(z) <= 4.65) return true;                                  // the office
+    if (S.exitOpen && x > 7.4 && x < 8.9 && z > -3.0 && z < -2.0) return true;                      // doorway once opened
+    return x >= 8.7 && x <= 21 && Math.abs(z) <= 7;                                                // car park and assembly area
+  }
+  function blocked(x, z) { if (!inside(x, z)) return true; for (const o of OBST) if (Math.abs(x - o.x) < o.hw + PR && Math.abs(z - o.z) < o.hd + PR) return true; return false; }
+  const touch = { x: 0, y: 0 };
+  AFRAME.registerComponent('rig-move', {
+    schema: { speed: { default: 3.0 } },
+    init() {
+      this.keys = {}; this.stick = { x: 0, y: 0 }; this.snapAt = 0; this.q = new THREE.Quaternion(); this.eu = new THREE.Euler();
+      window.addEventListener('keydown', (e) => { this.keys[e.code] = true; if (live() && /Arrow|Space/.test(e.code)) e.preventDefault(); });
+      window.addEventListener('keyup', (e) => { this.keys[e.code] = false; }); window.addEventListener('blur', () => { this.keys = {}; });
+      $('lhand').addEventListener('thumbstickmoved', (e) => { this.stick.x = e.detail.x; this.stick.y = e.detail.y; });
+      $('rhand').addEventListener('thumbstickmoved', (e) => { const now = performance.now(); if (Math.abs(e.detail.x) > 0.75 && now - this.snapAt > 350) { this.snapAt = now; rig.object3D.rotation.y -= Math.sign(e.detail.x) * Math.PI / 6; } });
+    },
+    tick(t, dt) {
+      if (!live() || S.locked) return; const k = this.keys; let ix = 0, iz = 0;
+      if (k.KeyW || k.ArrowUp) iz -= 1; if (k.KeyS || k.ArrowDown) iz += 1; if (k.KeyA || k.ArrowLeft) ix -= 1; if (k.KeyD || k.ArrowRight) ix += 1;
+      ix += this.stick.x + touch.x; iz += this.stick.y + touch.y; const mag = Math.hypot(ix, iz); if (mag < 0.12) return; if (mag > 1) { ix /= mag; iz /= mag; }
+      camEl.object3D.getWorldQuaternion(this.q); this.eu.setFromQuaternion(this.q, 'YXZ'); const yaw = this.eu.y, cs = Math.cos(yaw), sn = Math.sin(yaw), step = this.data.speed * Math.min(dt, 60) / 1000;
+      const dx = (ix * cs + iz * sn) * step, dz = (-ix * sn + iz * cs) * step, p = rig.object3D.position;
+      if (!blocked(p.x + dx, p.z)) p.x += dx; if (!blocked(p.x, p.z + dz)) p.z += dz;
+    },
+  });
+  (function setupStick() {
+    const stick = $('stick'), knob = $('knob'); let id = null;
+    const move = (e) => { const r = stick.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2); const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } touch.x = dx; touch.y = dy; knob.style.transform = `translate(${dx * 34}px, ${dy * 34}px)`; };
+    const end = () => { id = null; touch.x = touch.y = 0; knob.style.transform = ''; };
+    stick.addEventListener('pointerdown', (e) => { id = e.pointerId; stick.setPointerCapture(id); move(e); }); stick.addEventListener('pointermove', (e) => { if (e.pointerId === id) move(e); });
+    stick.addEventListener('pointerup', end); stick.addEventListener('pointercancel', end);
+  })();
+
+  /* ═══════════ Decisions and scoring ═══════════ */
+  const answeredAll = () => TAGS.filter((t) => S.D[t].done).length;
+  function recordWrong(tag, lesson) { S.D[tag].wrong++; if (lesson && !S.review.includes(lesson)) S.review.push(lesson); }
+  function recordRight(tag) { const d = S.D[tag]; if (d.done) return; d.done = true; d.first = d.wrong === 0; }
+  function metrics() {
+    const done = TAGS.filter((t) => S.D[t].done).length, wrongs = TAGS.reduce((n, t) => n + S.D[t].wrong, 0), skipped = TAGS.length - done;
+    const first = TAGS.filter((t) => S.D[t].first).length, attempts = done + wrongs + skipped;
+    const safetyPct = Math.round(100 * done / attempts), routePass = S.D.route.done && S.D.route.wrong === 0, team = S.samArrived;
+    const timeScore = Math.max(0, Math.min(100, 100 - (S.t - TIME_TARGET) / ((TIME_ZERO - TIME_TARGET) / 100)));
+    const final = Math.round(0.45 * safetyPct + 0.25 * first * 10 + 0.10 * (routePass ? 100 : 0) + 0.10 * (team ? 100 : 0) + 0.10 * timeScore);
+    return { done, wrongs, skipped, first, safetyPct, routePass, team, timeScore, final };
+  }
+  const levelFor = (f) => (f >= 85 ? 'SAFETY READY' : f >= 65 ? 'SAFETY AWARE' : 'NEEDS PRACTICE');
+  const fmt = (t) => { t = Math.max(0, Math.floor(t)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+
+  /* ═══════════ HUD, objectives, toasts ═══════════ */
+  const STEP_ORDER = ['find', 'alarm', 'fight', 'exit', 'help', 'assembly'];
+  const OBJ = { find: 'Find where the smoke is coming from', alarm: 'Raise the alarm: press the red call point on the wall', fight: 'Find the fire extinguisher rack and deal with the fire safely',
+    exit: 'Leave by the safest exit. Click the door you choose', assembly: 'Go to the assembly point in the car park and report in', done: 'Drill complete' };
+  function setStep(s) { S.step = s; updateHud(); }
+  function updateHud() {
+    $('h-obj').textContent = OBJ[S.step] || '';
+    const cur = { find: 'find', alarm: 'alarm', fight: 'fight', exit: 'exit', assembly: 'assembly', done: 'assembly' }[S.step];
+    const idx = STEP_ORDER.indexOf(cur);
+    document.querySelectorAll('#steps li').forEach((li) => {
+      const s = li.dataset.s, i = STEP_ORDER.indexOf(s); li.classList.remove('now', 'done');
+      if (s === 'help') { if (S.D.colleague.done) li.classList.add('done'); else if (S.alarm && S.step !== 'done') li.classList.add('now'); }
+      else if (S.step === 'done' || i < idx) li.classList.add('done'); else if (i === idx) li.classList.add('now');
+      li.querySelector('.dot').textContent = li.classList.contains('done') ? '✓' : '';
+    });
+    $('h-smoke').style.width = Math.round(S.smoke * 100) + '%'; $('h-smoke').style.background = S.smoke > 0.66 ? '#4a4d55' : S.smoke > 0.33 ? '#7a7f88' : '#aab1bb';
+    const bar = $('alert-bar'); const out = S.atAssembly || S.step === 'done';
+    bar.textContent = out ? 'ASSEMBLY POINT' : 'ALERT: FIRE DETECTED'; bar.classList.toggle('calm', out);
+    if (vr.panel) vr.panel.redraw();
+  }
+  let toastTimer = null; const vr = { hud: null, panel: null, toast: '' };
+  function toast(msg, tone, ms) { const t = $('toast'); t.textContent = msg; t.className = 'show ' + (tone || 'info'); clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = ''; vr.toast = ''; if (vr.panel) vr.panel.redraw(); }, ms || 4200); vr.toast = msg; if (vr.panel) vr.panel.redraw(); }
+
+  /* ═══════════ Decision panel: a signage-style card placed in front of the player ═══════════ */
+  let askEl = null;
+  function closeAsk() { if (askEl) { askEl.querySelectorAll('a-plane').forEach((e) => { const i = REG.indexOf(e); if (i > -1) REG.splice(i, 1); }); removeEl(askEl); askEl = null; } }
+  function ask(o) {
+    closeAsk(); S.locked = false;
+    const q = new THREE.Quaternion(), e = new THREE.Euler(), cp = new THREE.Vector3(); camEl.object3D.getWorldQuaternion(q); e.setFromQuaternion(q, 'YXZ'); camEl.object3D.getWorldPosition(cp);
+    const yaw = e.y, n = o.choices.length, W = 2.1, H = 0.78 + n * 0.27;
+    const g = add(world, mk('a-entity', { position: P(cp.x - Math.sin(yaw) * 1.9, 1.5, cp.z - Math.cos(yaw) * 1.9), rotation: `0 ${yaw * 180 / Math.PI} 0` })); askEl = g;
+    const st = { msg: '', tone: 'info', locked: false, wrongs: 0 };
+    const head = makePanel(g, { w: W, h: 0.74, y: H / 2 - 0.37, ppm: 440, draw: (ctx, w, h, s) => {
+      card(ctx, 6, 6, w - 14, h - 10, 22, C.paper, C.navy, 6); ctx.save(); rr(ctx, 6, 6, w - 14, h - 10, 22); ctx.clip(); ctx.fillStyle = o.color || C.orange; ctx.fillRect(0, 0, w, 48); ctx.restore();
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; setFont(ctx, 24, 900); ctx.fillStyle = '#fff'; ctx.fillText(o.title.toUpperCase(), 26, 28);
+      ctx.fillStyle = C.navy; ctx.textBaseline = 'alphabetic'; setFont(ctx, 31, 800); const y = wrap(ctx, o.prompt, 26, 94, w - 60, 38);
+      if (s.msg) { setFont(ctx, 22, 700); ctx.fillStyle = s.tone === 'good' ? C.green : C.red; wrap(ctx, s.msg, 26, y + 6, w - 60, 28); } } });
+    const bw = W - 0.2, bh = 0.23;
+    const order = o.choices.slice(); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    order.forEach((c, i) => makePanel(g, { w: bw, h: bh, y: H / 2 - 0.74 - 0.05 - bh / 2 - i * (bh + 0.035), z: 0.01, ppm: 440, label: c.label, onClick: () => pick(c),
+      draw: (ctx, w, h, s) => { const col = [C.blue, '#8E5BD9', C.orange, '#0E9AA7'][i % 4]; card(ctx, 5, 5, w - 12, h - 10, 18, s.hover ? col : C.paper, col, 6); ctx.fillStyle = s.hover ? '#fff' : C.navy; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; fit(ctx, c.label, w - 70, 30, 700); ctx.fillText(c.label, 62, h / 2 + 1);
+        ctx.beginPath(); ctx.arc(32, h / 2, 17, 0, 7); ctx.fillStyle = s.hover ? '#fff' : col; ctx.fill(); setFont(ctx, 22, 900); ctx.fillStyle = s.hover ? col : '#fff'; ctx.textAlign = 'center'; ctx.fillText(String.fromCharCode(65 + i), 32, h / 2 + 1); } }));
+    function pick(c) {
+      if (st.locked) return;
+      if (c.ok) { st.msg = c.msg || 'Correct.'; st.tone = 'good'; st.locked = true; sfx.good(); head.redraw(); recordRight(o.tag); updateHud();
+        later(() => { closeAsk(); o.onDone && o.onDone(S.D[o.tag].first); }, 1900); }
+      else { st.msg = c.msg; st.tone = 'bad'; sfx.bad(); recordWrong(o.tag, c.lesson || o.lesson); head.redraw(); updateHud(); }
+    }
+    return g;
+  }
+
+  /* ═══════════ Textures ═══════════ */
+  function floorCanvas() { const c = cv(256, 256), x = c.getContext('2d'); x.fillStyle = '#D6DEE8'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#CDD6E1'; x.fillRect(0, 0, 128, 128); x.fillRect(128, 128, 128, 128); x.strokeStyle = 'rgba(60,80,110,0.16)'; x.lineWidth = 3; x.strokeRect(0, 0, 256, 256); return c; }
+  function runnerCanvas(color) { // exit sign: running figure and arrow
+    const c = cv(400, 160), x = c.getContext('2d'); card(x, 6, 6, 388, 148, 18, color || C.green, '#fff', 8);
+    x.fillStyle = '#fff'; x.strokeStyle = '#fff'; x.lineWidth = 11; x.lineCap = 'round'; x.lineJoin = 'round';
+    x.beginPath(); x.arc(112, 44, 14, 0, 7); x.fill(); x.beginPath(); x.moveTo(98, 70); x.lineTo(124, 70); x.lineTo(138, 100); x.moveTo(110, 72); x.lineTo(92, 96); x.lineTo(70, 94); x.moveTo(122, 74); x.lineTo(146, 62); x.moveTo(126, 80); x.lineTo(104, 112); x.lineTo(80, 126); x.moveTo(132, 96); x.lineTo(138, 124); x.stroke();
+    setFont(x, 62, 900); x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText('EXIT', 196, 80); return c;
+  }
+  function noticeCanvas(w, h, bg, fg, lines, accent) { const c = cv(w, h), x = c.getContext('2d'); card(x, 8, 8, w - 18, h - 18, 16, bg, C.navy, 7); x.textAlign = 'center'; x.textBaseline = 'middle'; const n = lines.length, lh = (h - 50) / n;
+    lines.forEach((ln, i) => { const s = fit(x, ln, w - 60, Math.min(lh * 0.74, 64), 900); x.fillStyle = i === 0 && accent ? accent : fg; x.fillText(ln, w / 2, 28 + lh * (i + 0.5)); }); return c; }
+  function windowCanvas() { const c = cv(800, 320), x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 320); g.addColorStop(0, '#8fd0ff'); g.addColorStop(1, '#e6f4ff'); x.fillStyle = g; x.fillRect(0, 0, 800, 320);
+    x.fillStyle = '#9fb4cc'; for (let i = 0, px = 0; px < 800; i++) { const w = 60 + (i * 31) % 50, h = 80 + (i * 47) % 150; x.fillRect(px, 320 - h, w, h); px += w + 6; } x.strokeStyle = '#fff'; x.lineWidth = 12; x.strokeRect(0, 0, 800, 320); x.beginPath(); x.moveTo(400, 0); x.lineTo(400, 320); x.stroke(); return c; }
+  function screenCanvas() { const c = cv(320, 200), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 320, 200); x.fillStyle = C.blue; x.fillRect(0, 0, 320, 22); x.strokeStyle = '#d3dbe6'; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(0, 22 + i * 20); x.lineTo(320, 22 + i * 20); x.stroke(); } x.fillStyle = C.orange; x.fillRect(90, 62, 40, 12); x.fillStyle = C.green; x.fillRect(150, 102, 90, 12); return c; }
+
+  /* ═══════════ Building the building ═══════════ */
+  let lightPanels = [], ceilingSmoke = null, detectorTimer = null;
+  function buildInterior() {
+    const floor = mk('a-plane', { position: '0 0 0', rotation: '-90 0 0', width: 16, height: 10, material: 'roughness: 0.9' }); useTexture(floor, texFrom(floorCanvas(), { repeat: [8, 5] }), true); add(world, floor);
+    // guide lines on the floor
+    [[-2.2, 0.8, 0], [4.4, -2.6, 0]].forEach(([x, z]) => 0);
+    box(world, 0, 0.012, -0.2, 15.6, 0.005, 0.18, C.yellow); box(world, 0.0, 0.012, 3.6, 15.6, 0.005, 0.12, C.yellow);
+    add(world, mk('a-plane', { position: '0 3.4 0', rotation: '90 0 0', width: 16, height: 10, material: 'color: #FFFFFF; roughness: 1; side: double' })); box(world, 0, 3.5, 0, 16.4, 0.1, 10.4, C.steel);
+    const wall = (x, y, z, ry, w, color) => add(world, mk('a-plane', { position: P(x, y, z), rotation: `0 ${ry} 0`, width: w, height: 3.4, material: `color: ${color}; roughness: 0.95; side: double` }));
+    wall(0, 1.7, -5, 0, 16, '#FF8A3D'); wall(0, 1.7, 5, 180, 16, C.wall); wall(-8, 1.7, 0, 90, 10, C.wall);
+    wall(8, 1.7, -4.1, -90, 1.8, C.wall); wall(8, 1.7, 1.9, -90, 6.2, C.wall); wall(8, 2.85, -2.5, -90, 1.4, C.wall).setAttribute('height', 1.1); // above the doorway
+    box(world, 0, 0.07, -4.97, 16, 0.14, 0.05, C.navy); box(world, 0, 0.07, 4.97, 16, 0.14, 0.05, C.navy); box(world, -7.97, 0.07, 0, 0.05, 0.14, 10, C.navy);
+    lightPanels = []; [-5, -1.7, 1.7, 5].forEach((x) => [-2.4, 2.4].forEach((z) => lightPanels.push(add(world, mk('a-plane', { position: P(x, 3.39, z), rotation: '90 0 0', width: 1.6, height: 0.5, material: 'shader: flat; color: #FFFFFF' })))));
+    const win = windowCanvas(); canvasPlane(world, 3.2, 1.95, 4.97, 3.6, 1.4, win, { rotation: '0 180 0' }); canvasPlane(world, -3.0, 1.95, 4.97, 3.6, 1.4, win, { rotation: '0 180 0' });
+    // smoke layer on the ceiling that thickens over time
+    ceilingSmoke = add(world, mk('a-plane', { position: '0 3.05 0', rotation: '90 0 0', width: 15.8, height: 9.8, material: 'shader: flat; color: #6e727a; opacity: 0; transparent: true; depthWrite: false; side: double; fog: false' }));
+    // notice board and posters
+    canvasPlane(world, -4.2, 1.7, -4.96, 1.5, 1.05, noticeCanvas(450, 315, C.paper, C.navy, ['FIRE ACTION', 'Raise the alarm', 'Leave by the nearest safe exit', 'Never use the lift', 'Assembly: car park'], C.red));
+    canvasPlane(world, 1.0, 1.9, -4.96, 1.3, 0.5, noticeCanvas(390, 150, C.green, '#fff', ['SAFETY FIRST']));
+  }
+  function desk(x, z, accent) {
+    const g = add(world, mk('a-entity', { position: P(x, 0, z) }));
+    box(g, 0, 0.76, 0, 1.7, 0.06, 0.85, '#FFFFFF'); box(g, -0.8, 0.37, 0, 0.06, 0.74, 0.8, C.steel); box(g, 0.45, 0.37, 0.1, 0.55, 0.72, 0.6, accent);
+    cyl(g, 0, 0.82, -0.15, 0.05, 0.1, C.navy); box(g, 0, 1.1, -0.15, 0.66, 0.42, 0.04, C.navy); const s = canvasPlane(g, 0, 1.1, -0.128, 0.6, 0.36, screenCanvas()); s.setAttribute('material', 'shader: flat; side: front');
+    box(g, -0.15, 0.795, 0.2, 0.42, 0.025, 0.14, '#E8EAF2'); box(g, 0, 0.5, 0.78, 0.5, 0.07, 0.5, accent); box(g, 0, 0.82, 1.0, 0.5, 0.5, 0.07, accent); cyl(g, 0, 0.27, 0.78, 0.04, 0.45, C.navy); cyl(g, 0, 0.04, 0.78, 0.3, 0.04, C.navy);
+    box(g, 0, 1.0, -0.42, 1.7, 0.7, 0.04, accent, { material: `color: ${accent}; opacity: 0.85; transparent: true` }); blob(world, x, z + 0.4, 1.0, 0.8); return g;
+  }
+  function buildFurniture() {
+    desk(-5.5, -2.2, C.orange); desk(-2.5, -2.2, C.blue); desk(-5.5, 2.2, C.green); desk(-2.5, 2.2, C.orange); desk(0.5, 2.2, C.blue); desk(3.5, 2.2, C.green);
+    [[-5.5, -1.95], [-2.5, -1.95], [-5.5, 2.45], [-2.5, 2.45], [0.5, 2.45], [3.5, 2.45]].forEach(([x, z]) => obstacle(x, z, 0.9, 0.7));
+    // Sam's desk (the colleague who needs help)
+    desk(0.5, -2.2, C.red); obstacle(0.5, -1.95, 0.9, 0.7);
+    // meeting table
+    cyl(world, 5.0, 0.72, 2.5, 1.0, 0.06, '#FFFFFF'); cyl(world, 5.0, 0.36, 2.5, 0.12, 0.72, C.navy); obstacle(5.0, 2.5, 1.0, 1.0); blob(world, 5.0, 2.5, 1.2, 1.2);
+    [[-7.3, -4.3], [7.0, 4.3]].forEach(([x, z]) => { cyl(world, x, 0.2, z, 0.22, 0.4, C.orange); [[0, .62, 0, .26], [.13, .82, .05, .2], [-.12, .78, -.06, .2]].forEach(([a, b, c, r]) => ball(world, x + a, b, z + c, r, '#3FB27F')); obstacle(x, z, 0.3, 0.3); });
+  }
+
+  /* ═══════════ The fire ═══════════ */
+  const FIRE = { x: -4.0, z: 1.1 };
+  let fireGroup = null, fireLight = null, source = null, smokePuffs = [];
+  function buildFire() {
+    // desk-side power strip and the thing that is wrong with it
+    box(world, FIRE.x, 0.05, FIRE.z, 0.5, 0.05, 0.12, '#2b2f3a'); [-0.15, 0, 0.15].forEach((dx) => box(world, FIRE.x + dx, 0.08, FIRE.z, 0.07, 0.03, 0.07, '#e8eaf2'));
+    obstacle(FIRE.x, FIRE.z, 0.35, 0.3);
+    fireGroup = add(world, mk('a-entity', { position: P(FIRE.x, 0.1, FIRE.z) }));
+    [['#FF3B1F', 0.18, 0.5, 0, 0], ['#FF7A1A', 0.14, 0.42, 0.1, 0.03], ['#FFC21A', 0.1, 0.32, -0.08, -0.03]].forEach(([col, r, h, dx, dz], i) => {
+      const f = add(fireGroup, mk('a-cone', { position: P(dx, h / 2, dz), 'radius-bottom': r, 'radius-top': 0.01, height: h, material: `shader: flat; color: ${col}; opacity: 0.92; transparent: true; fog: false` }));
+      f.setAttribute('animation__flick', `property: scale; from: 1 0.85 1; to: 1.15 1.25 1.15; dir: alternate; loop: true; dur: ${280 + i * 90}; easing: easeInOutSine`);
+    });
+    fireLight = add(fireGroup, mk('a-light', { type: 'point', color: '#ff7a1a', intensity: 3, distance: 6, position: '0 0.5 0' }));
+    fireLight.setAttribute('animation', 'property: light.intensity; from: 2; to: 4; dir: alternate; loop: true; dur: 220; easing: easeInOutSine');
+    smokePuffs = [];
+    for (let i = 0; i < 9; i++) {
+      const p = add(world, mk('a-sphere', { position: P(FIRE.x + (rnd() - 0.5) * 0.4, 0.6, FIRE.z + (rnd() - 0.5) * 0.4), radius: 0.22 + rnd() * 0.12, material: 'shader: flat; color: #70747c; opacity: 0.55; transparent: true; depthWrite: false' }));
+      const to = P((FIRE.x + (rnd() - 0.5) * 1.6).toFixed(2), 2.9, (FIRE.z + (rnd() - 0.5) * 1.6).toFixed(2));
+      p.setAttribute('animation__rise', `property: position; to: ${to}; loop: true; dur: ${2600 + i * 260}; delay: ${i * 280}; easing: linear`);
+      p.setAttribute('animation__grow', `property: scale; from: 0.7 0.7 0.7; to: 2.6 2.6 2.6; loop: true; dur: ${2600 + i * 260}; delay: ${i * 280}; easing: linear`);
+      smokePuffs.push(p);
+    }
+    // the clickable hot spot used to "identify" the source
+    source = add(world, mk('a-sphere', { position: P(FIRE.x, 0.45, FIRE.z), radius: 0.45, material: 'shader: flat; color: #ffffff; opacity: 0; transparent: true' }));
+    clickable(source, () => { if (S.step !== 'find') { toast('The fire is here. Follow the objective at the top left.', 'info', 2600); return; } identify(); }, { label: 'SOURCE', hover: false });
+    source.addEventListener('mouseenter', () => { if (live()) setCursor('pointer'); });
+    // marker ring so the source is findable
+    add(world, mk('a-ring', { position: P(FIRE.x, 0.03, FIRE.z), rotation: '-90 0 0', 'radius-inner': 0.7, 'radius-outer': 0.84, material: 'shader: flat; color: #FF6B1A; opacity: 0.9; transparent: true; fog: false',
+      animation: 'property: scale; from: 1 1 1; to: 1.18 1.18 1; dir: alternate; loop: true; dur: 800; easing: easeInOutSine' }));
+  }
+  function extinguishFire() {
+    S.fireOut = true; fireGroup.setAttribute('animation__out', 'property: scale; to: 0.001 0.001 0.001; dur: 1400; easing: easeInQuad'); later(() => removeEl(fireGroup), 1500);
+    smokePuffs.forEach((p) => p.setAttribute('material', 'opacity', 0.3)); sfx.spray();
+  }
+
+  /* ═══════════ Call point, extinguisher rack, PASS ═══════════ */
+  function buildCallPoint() {
+    box(world, -7.93, 1.3, -3.0, 0.1, 0.2, 0.2, C.red); box(world, -7.88, 1.3, -3.0, 0.02, 0.1, 0.1, '#fff');
+    const cp = mk('a-box', { position: P(-7.86, 1.3, -3.0), width: 0.04, height: 0.12, depth: 0.12, material: 'color: #ffffff; roughness: 0.5' }); add(world, cp);
+    canvasPlane(world, -7.96, 1.62, -3.0, 0.5, 0.2, noticeCanvas(300, 120, C.red, '#fff', ['FIRE', 'CALL POINT']), { rotation: '0 90 0' });
+    clickable(cp, () => { if (S.step === 'alarm' && !S.D.firstAction.done) { toast('Decide what your first action should be before you act.', 'info', 2800); return; } if (S.step !== 'alarm') { toast(S.alarm ? 'The alarm is already sounding.' : 'First find out what the emergency is.', 'info', 2600); return; } raiseAlarm(); }, { label: 'CALL POINT' });
+    add(world, mk('a-ring', { position: P(-7.0, 0.03, -3.0), rotation: '-90 0 0', 'radius-inner': 0.4, 'radius-outer': 0.52, material: 'shader: flat; color: #E63946; opacity: 0.8; transparent: true; fog: false' }));
+  }
+  const EXTS = [
+    { id: 'water', label: 'WATER', color: '#E63946', band: '#3b8bff', z: 0.2, ok: false, lesson: 'Never use water on an electrical fire. Water conducts electricity and can cause a shock. Use CO2 (or dry powder) on live electrical equipment.', msg: 'Not water. Water conducts electricity and could electrocute you.' },
+    { id: 'foam', label: 'FOAM', color: '#E63946', band: '#F6E7B4', z: 0.75, ok: false, lesson: 'Foam extinguishers contain water, so they are not suitable for live electrical equipment. Use CO2 on electrical fires.', msg: 'Not foam. It contains water, so it is unsafe near live electrics.' },
+    { id: 'co2', label: 'CO2', color: '#E63946', band: '#2b2f3a', z: 1.3, ok: true, msg: 'Correct. CO2 leaves no residue and does not conduct electricity.' },
+  ];
+  const extEls = [];
+  function buildExtinguishers() {
+    box(world, -7.9, 1.0, 0.75, 0.08, 1.2, 1.9, '#f3f4f8'); canvasPlane(world, -7.84, 1.95, 0.75, 0.9, 0.3, noticeCanvas(270, 90, C.red, '#fff', ['FIRE POINT']), { rotation: '0 90 0' });
+    EXTS.forEach((x) => {
+      const g = add(world, mk('a-entity', { position: P(-7.62, 0, x.z), rotation: '0 0 0' }));
+      const body = cyl(g, 0, 0.55, 0, 0.1, 0.55, x.color); cyl(g, 0, 0.9, 0, 0.055, 0.1, '#2b2f3a'); box(g, 0.09, 0.95, 0, 0.14, 0.03, 0.04, '#2b2f3a'); const band = cyl(g, 0, 0.62, 0, 0.103, 0.14, x.band);
+      const lab = canvasPlane(g, 0.105, 0.38, 0, 0.17, 0.12, noticeCanvas(170, 120, '#fff', C.navy, [x.label]), { rotation: '0 90 0' });
+      const hit = add(g, mk('a-cylinder', { position: '0 0.6 0', radius: 0.2, height: 0.9, material: 'shader: flat; opacity: 0; transparent: true' })); extEls.push(hit);
+      clickable(hit, () => chooseExtinguisher(x), { label: 'EXT ' + x.label, hover: false });
+      hit.addEventListener('mouseenter', () => { if (live()) { setCursor('pointer'); body.object3D.scale.set(1.15, 1.05, 1.15); } }); hit.addEventListener('mouseleave', () => { setCursor(''); body.object3D.scale.set(1, 1, 1); });
+    });
+  }
+  const PASS_STEPS = [{ k: 'P', t: 'Pull the pin' }, { k: 'A', t: 'Aim at the base of the fire' }, { k: 'S', t: 'Squeeze the handle' }, { k: 'S', t: 'Sweep from side to side' }];
+  let passEl = null;
+  function openPass() {
+    closeAsk(); const q = new THREE.Quaternion(), e = new THREE.Euler(), cp = new THREE.Vector3(); camEl.object3D.getWorldQuaternion(q); e.setFromQuaternion(q, 'YXZ'); camEl.object3D.getWorldPosition(cp);
+    const yaw = e.y, g = add(world, mk('a-entity', { position: P(cp.x - Math.sin(yaw) * 1.8, 1.5, cp.z - Math.cos(yaw) * 1.8), rotation: `0 ${yaw * 180 / Math.PI} 0` })); passEl = g;
+    const order = [2, 0, 3, 1]; let next = 0, msg = 'Stay about 2 metres back, with your exit behind you. Tap the steps in the right order.';
+    const head = makePanel(g, { w: 2.1, h: 0.72, y: 0.82, ppm: 440, draw: (ctx, w, h) => { card(ctx, 6, 6, w - 14, h - 10, 22, C.paper, C.navy, 6); ctx.save(); rr(ctx, 6, 6, w - 14, h - 10, 22); ctx.clip(); ctx.fillStyle = C.red; ctx.fillRect(0, 0, w, 48); ctx.restore();
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; setFont(ctx, 24, 900); ctx.fillStyle = '#fff'; ctx.fillText('USE THE EXTINGUISHER: P.A.S.S.', 26, 28); ctx.textBaseline = 'alphabetic'; ctx.fillStyle = C.navy; setFont(ctx, 27, 700); wrap(ctx, msg, 26, 96, w - 60, 34);
+      for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(w - 250 + i * 56, h - 40, 20, 0, 7); ctx.fillStyle = i < next ? C.green : '#dfe6ef'; ctx.fill(); setFont(ctx, 22, 900); ctx.fillStyle = i < next ? '#fff' : '#8a97aa'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('PASS'[i], w - 250 + i * 56, h - 39); } } });
+    order.forEach((si, pos) => { const stp = PASS_STEPS[si];
+      makePanel(g, { w: 2.0, h: 0.2, y: 0.38 - pos * 0.24, z: 0.01, ppm: 440, label: 'PASS: ' + stp.t, onClick: (el) => {
+        if (el.state.used) return; const want = PASS_STEPS[next];
+        if (si === next) { el.redraw({ used: true }); next++; sfx.good(); msg = next < 4 ? 'Good. Next step.' : 'Fire out. Well done.'; head.redraw(); if (next === 4) { recordRight('pass'); closeAsk(); passEl = null; extinguishFire(); later(afterFire, 900); } }
+        else { recordWrong('pass', 'Remember P.A.S.S.: Pull the pin, Aim at the base of the fire, Squeeze the handle, Sweep side to side.'); sfx.bad(); msg = next === 0 ? 'Not yet. Which step comes first?' : `Not that one. What comes after "${PASS_STEPS[next - 1].t}"?`; head.redraw(); updateHud(); } },
+        draw: (ctx, w, h, s) => { const used = s.used; card(ctx, 5, 5, w - 12, h - 10, 16, used ? '#dff6e9' : s.hover ? C.orange : C.paper, used ? C.green : C.orange, 5); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = s.hover && !used ? '#fff' : C.navy; fit(ctx, stp.t, w - 90, 30, 700); ctx.fillText(stp.t, 70, h / 2 + 1);
+          ctx.beginPath(); ctx.arc(34, h / 2, 17, 0, 7); ctx.fillStyle = used ? C.green : C.orange; ctx.fill(); setFont(ctx, 20, 900); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(used ? '✓' : '?', 34, h / 2 + 1); } }); });
+  }
+
+  /* ═══════════ Doors, Sam, the warden, the car park ═══════════ */
+  let eastPivot = null, eastObst = null;
+  function exitSign(x, y, z, ry, color) { canvasPlane(world, x, y, z, 0.8, 0.32, runnerCanvas(color), { rotation: `0 ${ry} 0` }); }
+  function buildDoors() {
+    // EAST: the safe fire exit
+    eastPivot = add(world, mk('a-entity', { position: P(8, 0, -3.2) })); box(eastPivot, 0, 1.1, 0.7, 0.08, 2.2, 1.4, C.green);
+    box(world, 7.98, 1.15, -2.5, 0.06, 2.3, 1.5, '#0c7a45', { material: 'color: #0c7a45' }); eastObst = obstacle(7.97, -2.5, 0.2, 0.75);
+    exitSign(7.92, 2.62, -2.5, -90, C.green); canvasPlane(world, 7.9, 1.5, -2.5 + 0.0, 0.01, 0.01, cv(2, 2));
+    const eastHit = add(world, mk('a-box', { position: P(7.9, 1.1, -2.5), width: 0.2, height: 2.2, depth: 1.4, material: 'shader: flat; opacity: 0; transparent: true' })); clickable(eastHit, () => useDoor('east'), { label: 'DOOR EAST', hover: false });
+    eastHit.addEventListener('mouseenter', () => { if (live()) setCursor('pointer'); });
+    // NORTH: the stairwell, leaking smoke
+    box(world, 3.5, 1.1, -4.96, 1.3, 2.2, 0.08, '#8a96a8'); box(world, 3.5, 1.1, -4.9, 1.1, 2.1, 0.04, '#aab4c3'); exitSign(3.5, 2.5, -4.9, 0, '#2D7FF9');
+    for (let i = 0; i < 4; i++) { const sm = add(world, mk('a-sphere', { position: P(3.5 + (rnd() - 0.5) * 0.8, 0.4 + i * 0.5, -4.6), radius: 0.3, material: 'shader: flat; color: #858a93; opacity: 0.5; transparent: true; depthWrite: false' })); sm.setAttribute('animation', `property: scale; from: 0.8 0.8 0.8; to: 1.8 1.4 1.8; dir: alternate; loop: true; dur: ${1800 + i * 300}; easing: easeInOutSine`); }
+    const nHit = add(world, mk('a-box', { position: P(3.5, 1.1, -4.8), width: 1.3, height: 2.2, depth: 0.3, material: 'shader: flat; opacity: 0; transparent: true' })); clickable(nHit, () => useDoor('north'), { label: 'DOOR NORTH', hover: false });
+    // WEST: an exit with boxes stacked in front of it
+    box(world, -7.96, 1.1, 3.7, 0.08, 2.2, 1.3, C.green, { material: 'color: #2e9e68' }); exitSign(-7.9, 2.5, 3.7, 90, C.green);
+    [[-7.2, 0.3, 3.4, 0.7], [-7.2, 0.3, 4.1, 0.7], [-7.2, 0.9, 3.75, 0.6], [-6.5, 0.3, 3.75, 0.7]].forEach(([x, y, z, s]) => box(world, x, y, z, s, s * 0.9, s, '#B98A5B')); obstacle(-7.0, 3.75, 0.7, 0.9);
+    const wHit = add(world, mk('a-box', { position: P(-7.1, 1.0, 3.75), width: 1.2, height: 2.0, depth: 1.6, material: 'shader: flat; opacity: 0; transparent: true' })); clickable(wHit, () => useDoor('west'), { label: 'DOOR WEST', hover: false });
+    // SOUTH: the lift
+    box(world, -1.5, 1.15, 4.94, 1.5, 2.3, 0.1, C.steel); box(world, -1.5, 1.15, 4.88, 0.03, 2.2, 0.04, C.navy); box(world, -0.55, 1.2, 4.9, 0.12, 0.3, 0.04, C.navy); ball(world, -0.55, 1.25, 4.87, 0.03, C.orange);
+    canvasPlane(world, -1.5, 2.6, 4.9, 0.8, 0.3, noticeCanvas(240, 90, C.navy, '#fff', ['LIFT']), { rotation: '0 180 0' });
+    const lHit = add(world, mk('a-box', { position: P(-1.5, 1.1, 4.8), width: 1.5, height: 2.2, depth: 0.3, material: 'shader: flat; opacity: 0; transparent: true' })); clickable(lHit, () => useDoor('lift'), { label: 'LIFT', hover: false });
+    [eastHit, nHit, wHit, lHit].forEach((h) => h.addEventListener('mouseenter', () => { if (live()) setCursor('pointer'); }));
+  }
+  function useDoor(which) {
+    if (S.step !== 'exit') { toast(S.step === 'fight' ? 'Deal with the fire first, then leave while the alarm sounds.' : 'Not yet. Follow the objective at the top left.', 'info', 3000); return; }
+    if (S.D.route.done) { if (which === 'east') toast('Keep going: out of the door and to the assembly point.', 'info', 2400); return; }
+    const bad = { north: { msg: 'The stairwell is filling with smoke. Not this way.', lesson: 'Do not enter smoke-filled stairwells or corridors. Choose an exit that is clear of fire and smoke.' },
+      west: { msg: 'This exit is blocked by stacked boxes. Never block fire exits, and never waste time on a blocked route.', lesson: 'Fire exits must never be blocked. If a route is blocked, choose the nearest safe, clear exit instead.' },
+      lift: { msg: 'Never use a lift in a fire. It can stop between floors or open into smoke.', lesson: 'Never use a lift during a fire. Use the stairs or the nearest safe fire exit.' } };
+    if (which !== 'east') { recordWrong('route', bad[which].lesson); S.routeClean = false; sfx.bad(); toast(bad[which].msg, 'bad', 4200); updateHud(); return; }
+    recordRight('route'); S.exitOpen = true; removeObst(eastObst); eastPivot.setAttribute('animation', 'property: rotation; to: 0 90 0; dur: 900; easing: easeInOutSine'); sfx.good();
+    toast('Clear route. Close doors behind you to slow the smoke, and head for the assembly point.', 'good', 5200); setStep('assembly'); updateHud();
+  }
+  function removeObst(o) { const i = OBST.indexOf(o); if (i > -1) OBST.splice(i, 1); }
+
+  // Sam: the colleague who needs help
+  let sam = null;
+  function person(x, z, shirt, vest) {
+    const g = add(world, mk('a-entity', { position: P(x, 0, z) }));
+    box(g, 0, 0.45, 0, 0.3, 0.9, 0.2, '#2f3b52'); box(g, 0, 1.15, 0, 0.42, 0.55, 0.24, shirt); if (vest) { box(g, 0, 1.15, 0.001, 0.44, 0.56, 0.26, '#FFD60A', { material: 'color: #FFD60A; opacity: 0.95; transparent: true' }); box(g, 0, 1.12, 0.14, 0.44, 0.06, 0.02, '#ffffff'); }
+    ball(g, 0, 1.58, 0, 0.17, '#E8B28A'); box(g, 0, 1.69, -0.01, 0.34, 0.1, 0.3, '#3a2a1f', { material: 'color: #3a2a1f' });
+    const arm = box(g, 0.28, 1.1, 0, 0.1, 0.5, 0.1, shirt); const arm2 = box(g, -0.28, 1.1, 0, 0.1, 0.5, 0.1, shirt);
+    blob(world, x, z, 0.35, 0.3); return { g, arm, arm2 };
+  }
+  function buildSam() {
+    sam = person(0.5, -1.15, '#E63946', false); sam.g.setAttribute('rotation', '0 180 0');
+    sam.arm.setAttribute('animation', 'property: rotation; from: 0 0 -10; to: 0 0 -140; dir: alternate; loop: true; dur: 600; easing: easeInOutSine');
+    const bub = makePanel(sam.g, { w: 0.5, h: 0.34, y: 2.15, ppm: 300, draw: (ctx, w, h) => { card(ctx, 4, 4, w - 8, h - 14, 14, C.paper, C.red, 5); ctx.fillStyle = C.red; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; setFont(ctx, 54, 900); ctx.fillText('HELP!', w / 2, h / 2 - 4); } }); bub.setAttribute('rotation', '0 180 0');
+    sam.hit = add(sam.g, mk('a-box', { position: '0 1.0 0', width: 0.8, height: 2.0, depth: 0.8, material: 'shader: flat; opacity: 0; transparent: true' }));
+    clickable(sam.hit, () => talkToSam(), { label: 'SAM', hover: false }); sam.hit.addEventListener('mouseenter', () => { if (live()) setCursor('pointer'); });
+    sam.bubble = bub;
+  }
+  function talkToSam() {
+    if (!S.alarm) { toast('Sam is waving at you. Deal with the fire first, then check on them.', 'info', 2600); return; }
+    if (S.D.colleague.done) { toast('Sam is with you. Keep heading for the assembly point.', 'info', 2200); return; }
+    ask({ tag: 'colleague', title: 'Your colleague Sam', color: C.red, prompt: 'Sam twisted an ankle running for the door and cannot walk quickly. What do you do?',
+      lesson: 'Help colleagues who need assistance if it is safe to do so: support them to the exit and tell the fire warden. Do not leave them behind or put yourself at risk.',
+      choices: [
+        { label: 'Leave them, they can catch up', ok: false, msg: 'Never leave someone behind who needs help.' },
+        { label: 'Carry them alone through the smoke', ok: false, msg: 'Risky. Do not attempt dangerous lifts alone in smoke.' },
+        { label: 'Help them walk out with you and tell the warden', ok: true, msg: 'Good. Support them and stay together.' },
+      ], onDone: () => { S.sam = 'following'; sam.bubble.setAttribute('visible', false); sam.arm.removeAttribute('animation'); toast('Sam is leaning on you. Head for the exit together.', 'good', 3600); updateHud(); } });
+  }
+  AFRAME.registerComponent('sam-follow', { tick(t, dt) {
+    if (!live() || S.sam !== 'following' || !sam) return; const p = rig.object3D.position, g = sam.g.object3D.position, d = Math.hypot(p.x - g.x, p.z - g.z);
+    if (d > 1.3) { const s = Math.min(2.4 * Math.min(dt, 60) / 1000, d - 1.2); g.x += (p.x - g.x) / d * s; g.z += (p.z - g.z) / d * s; sam.g.object3D.rotation.y = Math.atan2(p.x - g.x, p.z - g.z); }
+  } });
+  scene.setAttribute('sam-follow', '');
+
+  let warden = null; const ASSEMBLY = { x: 15, z: -2.5 };
+  function buildCourtyard() {
+    const ground = add(world, mk('a-plane', { position: '15 -0.005 0', rotation: '-90 0 0', width: 30, height: 40, material: 'color: #7BC47F; roughness: 1' }));
+    add(world, mk('a-plane', { position: '12 0.004 4.5', rotation: '-90 0 0', width: 8, height: 5, material: 'color: #8b94a1; roughness: 1' }));
+    add(world, mk('a-plane', { position: '3 -0.01 0', rotation: '-90 0 0', width: 40, height: 60, material: 'color: #7BC47F; roughness: 1' }));
+    const sky = mk('a-sky', { radius: 90, material: 'shader: flat; color: #BFE3FF; fog: false' }); add(world, sky);
+    for (let i = 0; i < 7; i++) { const x = 11 + (i % 4) * 3.2 + rnd(), z = i < 4 ? -6.2 : 6.4; cyl(world, x, 0.7, z, 0.12, 1.4, '#8a5a3a'); ball(world, x, 1.9, z, 0.85, '#3FA463'); ball(world, x + 0.3, 2.3, z, 0.55, '#52B873'); obstacle(x, z, 0.3, 0.3); }
+    // assembly point
+    add(world, mk('a-circle', { position: P(ASSEMBLY.x, 0.02, ASSEMBLY.z), rotation: '-90 0 0', radius: 2.6, material: 'shader: flat; color: #1FB86B; opacity: 0.4; transparent: true; fog: false' }));
+    add(world, mk('a-ring', { position: P(ASSEMBLY.x, 0.03, ASSEMBLY.z), rotation: '-90 0 0', 'radius-inner': 2.45, 'radius-outer': 2.6, material: 'shader: flat; color: #1FB86B; fog: false' }));
+    cyl(world, ASSEMBLY.x + 3.0, 1.1, ASSEMBLY.z - 2.0, 0.05, 2.2, C.steel); canvasPlane(world, ASSEMBLY.x + 3.0, 2.3, ASSEMBLY.z - 1.96, 1.2, 0.9, noticeCanvas(400, 300, C.green, '#fff', ['ASSEMBLY', 'POINT A'], '#fff'));
+    canvasPlane(world, ASSEMBLY.x + 3.0, 2.3, ASSEMBLY.z - 2.04, 1.2, 0.9, noticeCanvas(400, 300, C.green, '#fff', ['ASSEMBLY', 'POINT A'], '#fff'), { rotation: '0 180 0' });
+    // warden with clipboard
+    warden = person(ASSEMBLY.x + 1.6, ASSEMBLY.z - 0.8, '#2D7FF9', true); warden.g.setAttribute('rotation', '0 -70 0'); box(warden.g, 0.25, 1.15, 0.2, 0.22, 0.3, 0.02, '#ffffff');
+    canvasPlane(warden.g, 0, 2.15, 0, 0.7, 0.26, noticeCanvas(300, 110, C.paper, C.navy, ['FIRE WARDEN']), { rotation: '0 70 0' });
+    // building exterior wall colour hint and a few cars
+    [[10.6, 5.6, '#E63946'], [13.4, 5.6, '#2D7FF9'], [16.2, 5.6, '#FFC21A']].forEach(([x, z, col]) => { box(world, x, 0.4, z, 1.0, 0.5, 2.0, col); box(world, x, 0.8, z, 0.9, 0.35, 1.1, '#cfe6f7'); obstacle(x, z, 0.55, 1.05); });
+  }
+
+  /* ═══════════ Fog / smoke ═══════════ */
+  AFRAME.registerComponent('smoke-tick', { tick(t, dt) {
+    if (!live()) return; const d = Math.min(dt, 100) / 1000; S.t += d;
+    $('h-time').textContent = fmt(S.t);
+    const px = rig.object3D.position.x, indoors = px < 7.9;
+    if (S.step === 'assembly' && indoors === false) { /* outside: no new smoke */ }
+    if (!S.fireOut || S.smoke < 0.5) S.smoke = Math.min(1, S.smoke + d / SMOKE_FULL_SECONDS * (S.fireOut ? 0.4 : 1));
+    const f = scene.object3D.fog; const target = indoors ? 0.018 + S.smoke * 0.085 : 0.004; if (f) f.density += (target - f.density) * Math.min(1, d * 2);
+    if (ceilingSmoke) ceilingSmoke.setAttribute('material', 'opacity', (0.5 * S.smoke).toFixed(2));
+    if (!S.atAssembly && px > 9.2) arriveAssembly();
+    if (Math.floor(S.t * 4) % 4 === 0) { $('h-smoke').style.width = Math.round(S.smoke * 100) + '%'; }
+  } });
+  scene.setAttribute('smoke-tick', '');
+
+  /* ═══════════ The scenario ═══════════ */
+  function identify() {
+    ask({ tag: 'identify', title: 'Smoke by the desk', color: C.orange, prompt: 'An extension lead by the desk is smoking and there are flames. What is the emergency?',
+      lesson: 'Learn to recognise the signs of an electrical fire: smoke or a burning smell from sockets, cables or equipment.',
+      choices: [
+        { label: 'Steam from a kettle', ok: false, msg: 'There are flames and black smoke. This is a fire.' },
+        { label: 'An electrical fire', ok: true, msg: 'Correct. An electrical fire, which changes how you fight it.' },
+        { label: 'Just a fire drill', ok: false, msg: 'The detector is real. Always treat an alarm as real.' },
+      ], onDone: () => { setStep('alarm'); ask({ tag: 'firstAction', title: 'What now?', color: C.red, prompt: 'What is your FIRST action?',
+        lesson: 'Raise the alarm first so everyone can start leaving, then decide whether it is safe to tackle a small fire.',
+        choices: [
+          { label: 'Grab my laptop and my phone', ok: false, msg: 'Do not stop for belongings. Alert people first.' },
+          { label: 'Film it for the team chat', ok: false, msg: 'Not a time for photos. Warn others, then act.' },
+          { label: 'Raise the alarm and warn others', ok: true, msg: 'Correct. Use the red call point on the wall.' },
+        ], onDone: () => { toast('Find the red fire call point on the west wall near the north corner.', 'info', 4600); } }); } });
+  }
+  function raiseAlarm() {
+    S.alarm = true; clearInterval(detectorTimer); sfx.siren(); let n = 0;
+    S.sirenTimer = setInterval(() => { if (!live()) return; sfx.siren(); n++; lightPanels.forEach((l, i) => l.setAttribute('material', 'shader: flat; color: ' + ((n + i) % 2 ? '#ff5a5a' : '#FFFFFF'))); }, 760);
+    toast('Alarm raised. Everyone has been alerted. Now find the fire extinguisher rack.', 'good', 4200); setStep('fight');
+  }
+  function chooseExtinguisher(x) {
+    if (S.step !== 'fight') { toast(S.fireOut ? 'The fire is already out.' : 'Raise the alarm first.', 'info', 2400); return; }
+    if (!x.ok) { recordWrong('extinguisher', x.lesson); sfx.bad(); toast(x.msg, 'bad', 4200); updateHud(); return; }
+    recordRight('extinguisher'); sfx.good(); toast(x.msg, 'good', 3000); later(openPass, 900);
+  }
+  function afterFire() { S.fireOut = true; toast('The fire is out. The alarm is still sounding, so leave the building now. Choose your exit.', 'info', 5200); setStep('exit'); }
+
+  let arrived = false;
+  function arriveAssembly() {
+    if (arrived || S.step !== 'assembly') return; const p = rig.object3D.position; if (Math.hypot(p.x - ASSEMBLY.x, p.z - ASSEMBLY.z) > 4.2) return;
+    arrived = true; S.atAssembly = true; S.locked = true; clearInterval(S.sirenTimer); lightPanels.forEach((l) => l.setAttribute('material', 'shader: flat; color: #FFFFFF')); updateHud();
+    S.samArrived = S.sam === 'following' && !!sam && Math.hypot(sam.g.object3D.position.x - p.x, sam.g.object3D.position.z - p.z) < 5;
+    toast('You made it to the assembly point. The fire warden needs a head count.', 'good', 3600);
+    later(() => ask({ tag: 'warden', title: 'Fire warden', color: C.blue, prompt: S.samArrived ? 'The warden asks: is everyone from your area accounted for?' : 'The warden asks: is everyone from your area accounted for?',
+      lesson: 'Report to the fire warden at the assembly point and tell them if anyone is missing or still inside. Do not go back in.',
+      choices: S.samArrived ? [
+        { label: 'Yes, Sam and I are both here', ok: true, msg: 'Thank you. Stay here until you are told it is safe.' },
+        { label: 'I am not sure, I will go and check inside', ok: false, msg: 'Never re-enter. Tell the warden and let the fire service search.' },
+        { label: 'I did not see anyone', ok: false, msg: 'Always give the warden accurate information about colleagues.' },
+      ] : [
+        { label: 'Sam is still inside, last seen at the middle desks', ok: true, msg: 'Thank you. Stay here. The fire service will be told straight away.' },
+        { label: 'Everyone is out', ok: false, msg: 'That is not true. Sam did not come with you. Be accurate: it could save a life.' },
+        { label: 'I will go back in to find them', ok: false, msg: 'Never go back in. Tell the warden and let the fire service search.' },
+      ], onDone: () => quiz(1) }), 1800);
+  }
+  const QUIZ = [
+    { tag: 'q1', prompt: 'Why should you close doors behind you as you leave?', lesson: 'Closing doors slows the spread of fire and smoke and gives others more time to escape.', choices: [
+      { label: 'It keeps the office tidy', ok: false, msg: 'Not the reason. Closed doors slow fire and smoke.' }, { label: 'It slows the spread of fire and smoke', ok: true, msg: 'Correct. Closed doors buy everyone time.' }, { label: 'It locks the building', ok: false, msg: 'No. Never lock people in. Close doors, do not lock them.' }] },
+    { tag: 'q2', prompt: 'When can you go back inside the building?', lesson: 'Only re-enter when the fire service or the fire warden says it is safe. An alarm stopping does not mean it is safe.', choices: [
+      { label: 'As soon as the alarm stops', ok: false, msg: 'The alarm stopping does not mean it is safe.' }, { label: 'To fetch something I forgot', ok: false, msg: 'Nothing is worth your life. Stay out.' }, { label: 'Only when told it is safe by the fire service or warden', ok: true, msg: 'Correct. Only when you are told it is safe.' }] },
+    { tag: 'q3', prompt: 'If you have to move through smoke, what is the safest way?', lesson: 'Smoke rises, so the air is clearer near the floor. Stay low and keep moving to the nearest safe exit.', choices: [
+      { label: 'Stand tall so you can see better', ok: false, msg: 'Smoke rises. Standing tall puts you in the worst of it.' }, { label: 'Stay low, where the air is clearer, and keep moving', ok: true, msg: 'Correct. Smoke rises, so stay low.' }, { label: 'Hold your breath and run', ok: false, msg: 'You cannot hold your breath long enough. Stay low instead.' }] },
+  ];
+  function quiz(n) {
+    const q = QUIZ[n - 1];
+    ask({ tag: q.tag, title: `Safety question ${n} of 3`, color: C.blue, prompt: q.prompt, lesson: q.lesson, choices: q.choices, onDone: () => { if (n < 3) quiz(n + 1); else finish(); } });
+  }
+  function finish() { S.step = 'done'; updateHud(); sfx.win(); later(endGame, 900); }
+
+  function endGame() {
+    if (S.ended) return; TAGS.forEach((t) => { if (!S.D[t].done) S.review.push(`Missed: ${TAG_LABEL[t]}.`); });
+    S.ended = true; const m = metrics(); S.metrics = m; S.locked = true; closeAsk();
+    const row = (k, v, cls) => `<div class="r"><span>${k}</span><span class="${cls || ''}">${v}</span></div>`;
+    $('o-report').innerHTML = row('Response time', fmt(S.t)) + row('Safety decisions', m.safetyPct + '%') + row('Correct actions', `${m.first}/10`) + row('Evacuation route', m.routePass ? '✓' : '✗', m.routePass ? 'ok' : 'no') + row('Team assistance', m.team ? '✓' : '✗', m.team ? 'ok' : 'no');
+    $('o-score').textContent = m.final + '%'; const lvl = levelFor(m.final); $('o-level').textContent = lvl; $('o-level').style.background = m.final >= 85 ? C.green : m.final >= 65 ? C.orange : C.red;
+    const rv = $('o-review'), list = $('o-review-list'); list.innerHTML = ''; S.review.slice(0, 4).forEach((r) => { const li = document.createElement('li'); li.textContent = r; list.appendChild(li); }); rv.classList.toggle('hidden', !S.review.length);
+    $('outro').classList.remove('hidden'); sfx.win(); if (scene.is('vr-mode')) showEnd3D(m);
+  }
+  function showEnd3D(m) {
+    const q = new THREE.Quaternion(), e = new THREE.Euler(), cp = new THREE.Vector3(); camEl.object3D.getWorldQuaternion(q); e.setFromQuaternion(q, 'YXZ'); camEl.object3D.getWorldPosition(cp);
+    const yaw = e.y, g = add(world, mk('a-entity', { position: P(cp.x - Math.sin(yaw) * 1.9, 1.5, cp.z - Math.cos(yaw) * 1.9), rotation: `0 ${yaw * 180 / Math.PI} 0` }));
+    makePanel(g, { w: 1.7, h: 1.2, ppm: 420, draw: (ctx, w, h) => { card(ctx, 8, 8, w - 18, h - 18, 24, C.paper, C.navy, 7); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; setFont(ctx, 36, 900); ctx.fillStyle = C.navy; ctx.fillText('EMERGENCY REPORT', w / 2, 62);
+      setFont(ctx, 28, 700); ctx.textAlign = 'left'; [['Response time', fmt(S.t)], ['Safety decisions', m.safetyPct + '%'], ['Correct actions', m.first + '/10'], ['Evacuation route', m.routePass ? '✓' : '✗'], ['Team assistance', m.team ? '✓' : '✗']].forEach(([a, b], i) => { ctx.fillStyle = C.navy; ctx.textAlign = 'left'; ctx.fillText(a, 60, 130 + i * 46); ctx.textAlign = 'right'; ctx.fillText(b, w - 60, 130 + i * 46); });
+      ctx.textAlign = 'center'; setFont(ctx, 60, 900); ctx.fillStyle = C.green; ctx.fillText(m.final + '%  ' + levelFor(m.final), w / 2, h - 70); } });
+    makePanel(g, { w: 0.9, h: 0.2, y: -0.7, z: 0.02, ppm: 420, label: 'RUN AGAIN', onClick: () => restart(), draw: (ctx, w, h, s) => { card(ctx, 5, 5, w - 12, h - 10, 18, C.green, C.navy, 5); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; setFont(ctx, 32, 900); ctx.fillText('RUN AGAIN', w / 2, h / 2 + 2); } });
+  }
+
+  /* ═══════════ VR head-up readout ═══════════ */
+  function buildVrHud() {
+    vr.hud = add(camEl, mk('a-entity', { position: '0 -0.34 -0.95', visible: 'false' }));
+    vr.panel = makePanel(vr.hud, { w: 0.74, h: 0.2, ppm: 560, draw: (ctx, w, h) => { card(ctx, 5, 5, w - 12, h - 12, 18, C.paper, C.navy, 4); ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; setFont(ctx, 24, 900); ctx.fillStyle = C.red; ctx.fillText(S.atAssembly ? 'ASSEMBLY POINT' : 'ALERT: FIRE', 20, 32); ctx.textAlign = 'right'; ctx.fillStyle = C.navy; ctx.fillText(fmt(S.t), w - 20, 32);
+      ctx.textAlign = 'left'; setFont(ctx, 20, 700); ctx.fillStyle = C.navy; wrap(ctx, vr.toast ? vr.toast.slice(0, 110) : (OBJ[S.step] || ''), 20, 72, w - 40, 26); } });
+  }
+  scene.addEventListener('enter-vr', () => { if (!S.started) startGame(); vr.hud && vr.hud.setAttribute('visible', !scene.is('ar-mode')); }); scene.addEventListener('exit-vr', () => { vr.hud && vr.hud.setAttribute('visible', false); });
+
+  /* ═══════════ Build, start, restart ═══════════ */
+  function buildAll() {
+    while (world.firstChild) world.removeChild(world.firstChild); REG.length = 0; OBST.length = 0; arrived = false; passEl = null; askEl = null; sam = null;
+    buildInterior(); buildFurniture(); buildFire(); buildCallPoint(); buildExtinguishers(); buildDoors(); buildSam(); buildCourtyard();
+    if (!scene.object3D.fog) scene.object3D.fog = new THREE.FogExp2(0xaeb4bd, 0.018); scene.object3D.fog.density = 0.018;
+  }
+  function startGame() {
+    if (S.started) return; S.started = true; $('intro').classList.add('hidden'); $('hud').classList.remove('hidden');
+    if (window.matchMedia('(pointer: coarse)').matches) $('stick').classList.remove('hidden');
+    detectorTimer = setInterval(() => { if (live() && !S.alarm) sfx.detector(); }, 1400); updateHud();
+    toast('The smoke detector is beeping. Look around and find where the smoke is coming from.', 'info', 5200);
+  }
+  function restart() {
+    S.gen++; clearInterval(detectorTimer); clearInterval(S.sirenTimer); freshState(); $('outro').classList.add('hidden'); $('help').classList.add('hidden'); buildAll();
+    rig.object3D.position.set(-0.5, 0, 0.2); rig.object3D.rotation.set(0, 104 * Math.PI / 180, 0); S.started = true; $('hud').classList.remove('hidden'); updateHud();
+    detectorTimer = setInterval(() => { if (live() && !S.alarm) sfx.detector(); }, 1400); toast('New drill. The smoke detector is beeping again.', 'info', 3600);
+  }
+  $('btn-enter').addEventListener('click', startGame); $('btn-again').addEventListener('click', restart);
+  $('btn-restart').addEventListener('click', () => { if (confirm('Restart the drill?')) restart(); });
+  $('btn-help').addEventListener('click', () => { const o = $('help').classList.toggle('hidden'); $('btn-help').setAttribute('aria-expanded', String(!o)); });
+  $('btn-sound').addEventListener('click', () => { muted = !muted; $('btn-sound').textContent = muted ? 'Sound: off' : 'Sound: on'; $('btn-sound').setAttribute('aria-pressed', String(!muted)); });
+  function boot() { buildAll(); buildVrHud(); updateHud(); }
+  if (scene.hasLoaded) boot(); else scene.addEventListener('loaded', boot);
+
+  window.OP = { S, REG, startGame, restart, metrics, endGame, blocked, fmt,
+    tp(x, z, yawDeg) { rig.object3D.position.set(x, 0, z); rig.object3D.rotation.set(0, (yawDeg || 0) * Math.PI / 180, 0); },
+    click(label) { const el = REG.find((e) => e.opLabel === label && e.parentNode && e.object3D.visible); if (!el) return false; el.emit('click'); return true; },
+    labels() { return REG.filter((e) => e.parentNode).map((e) => e.opLabel); },
+    samTo(x, z) { if (sam) sam.g.object3D.position.set(x, 0, z); } };
+})();
+</script>
+</body>
+</html>
