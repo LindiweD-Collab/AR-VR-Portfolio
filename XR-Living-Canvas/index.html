@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Living Canvas | An evolving WebXR artwork by Lindiwe Dlomo</title>
+<meta name="description" content="Living Canvas: an immersive artwork that evolves. Choose the artworks you like and the system breeds the next generation. Plays on a laptop, phone or VR headset." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet" />
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<style>
+  :root { --ink:#17133a; --paper:#eceaf6; --blue:#4636f0; --mint:#12b8a6; }
+  html, body { margin:0; height:100%; background:#08070f; font-family:'Figtree','Segoe UI',system-ui,sans-serif; color:#f4f3ff; }
+  .hud { position:fixed; z-index:10; top:14px; left:14px; width:min(340px, calc(100vw - 28px)); padding:18px; background:rgba(12,10,28,.78); border:1px solid rgba(255,255,255,.14); border-radius:16px; backdrop-filter:blur(10px); }
+  .hud h1 { font:800 1.5rem 'Bricolage Grotesque',sans-serif; margin:0 0 4px; letter-spacing:-.02em; }
+  .hud p { margin:0 0 12px; font-size:.86rem; line-height:1.5; color:#c9c5ee; }
+  .gen { display:flex; gap:14px; margin-bottom:12px; font-size:.82rem; color:#c9c5ee; }
+  .gen b { display:block; font:800 1.4rem 'Bricolage Grotesque',sans-serif; color:#fff; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .hud button { font:700 .85rem 'Figtree',sans-serif; padding:10px 14px; border-radius:10px; border:1.5px solid rgba(255,255,255,.3); background:transparent; color:#fff; cursor:pointer; }
+  .hud button.go { background:var(--blue); border-color:var(--blue); }
+  .hud button:hover { border-color:#fff; }
+  .hud button[aria-pressed="true"] { background:var(--mint); border-color:var(--mint); color:#08070f; }
+  .hud input { flex:1; min-width:0; padding:10px 12px; border-radius:10px; border:1.5px solid rgba(255,255,255,.3); background:rgba(255,255,255,.06); color:#fff; font:600 .85rem 'Figtree',sans-serif; }
+  .hud :focus-visible { outline:3px solid var(--mint); outline-offset:2px; }
+  .hud small { display:block; font-size:.74rem; line-height:1.45; color:#9d98cf; }
+  .hud .msg { min-height:1.2em; margin:0 0 8px; font-size:.8rem; color:#7ff0e2; }
+  @media (max-width:640px) { .hud { padding:12px; } .hud p.long { display:none; } }
+</style>
+</head>
+<body>
+
+<div class="hud" role="region" aria-label="Living Canvas controls">
+  <h1>Living Canvas</h1>
+  <p class="long">Six artworks, each grown from its own genes. Click the ones you like, then press Evolve. The artworks you keep stay, and the others are replaced by children bred from your choices.</p>
+  <div class="gen"><div><b id="gen">1</b>generation</div><div><b id="liked">0</b>kept</div></div>
+  <div class="row">
+    <button class="go" id="b-evolve" type="button">Evolve</button>
+    <button id="b-rand" type="button">Start over</button>
+    <button id="b-sound" type="button" aria-pressed="false">Sound off</button>
+  </div>
+  <div class="row">
+    <input id="mood" type="text" maxlength="60" placeholder="Seed a mood: calm, fire, forest, night, joy, love" aria-label="Seed a mood word" />
+    <button id="b-mood" type="button">Seed</button>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <small>Drag to look around. Keys: E evolves, R starts over. In a VR headset, point and press the trigger on the artworks and on the console in front of you.</small>
+</div>
+
+<a-scene cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .clickable; far: 12" renderer="antialias: true; colorManagement: true" background="color: #08070f" vr-mode-ui="enabled: true">
+
+  <a-entity stars></a-entity>
+
+  <a-circle rotation="-90 0 0" radius="14" color="#0d0b1c" material="roughness: 1"></a-circle>
+  <a-ring rotation="-90 0 0" position="0 0.01 0" radius-inner="3.2" radius-outer="3.26" color="#4636f0" material="shader: flat; opacity: 0.55; transparent: true"></a-ring>
+  <a-ring rotation="-90 0 0" position="0 0.01 0" radius-inner="6" radius-outer="6.04" color="#12b8a6" material="shader: flat; opacity: 0.25; transparent: true"></a-ring>
+
+  <a-entity light="type: ambient; color: #8f8bd6; intensity: 0.6"></a-entity>
+  <a-entity light="type: point; color: #ffffff; intensity: 1.1; distance: 14" position="0 3.4 -1.5"></a-entity>
+
+  <a-entity id="gallery"></a-entity>
+
+  <!-- Console: usable with a mouse, a finger or a VR controller -->
+  <a-entity position="0 0.95 -1.5" rotation="-35 0 0">
+    <a-box id="c-evolve" class="clickable" width="0.5" height="0.18" depth="0.08" color="#4636f0" position="0 0 0"
+           animation__in="property: scale; to: 1.1 1.1 1.1; startEvents: mouseenter; dur: 120"
+           animation__out="property: scale; to: 1 1 1; startEvents: mouseleave; dur: 120">
+      <a-text value="EVOLVE" align="center" width="1.6" color="#fff" position="0 0 0.05"></a-text>
+    </a-box>
+    <a-box id="c-rand" class="clickable" width="0.4" height="0.14" depth="0.08" color="#2a2560" position="-0.6 0 0"
+           animation__in="property: scale; to: 1.1 1.1 1.1; startEvents: mouseenter; dur: 120"
+           animation__out="property: scale; to: 1 1 1; startEvents: mouseleave; dur: 120">
+      <a-text value="START OVER" align="center" width="1.3" color="#fff" position="0 0 0.05"></a-text>
+    </a-box>
+    <a-box id="c-sound" class="clickable" width="0.4" height="0.14" depth="0.08" color="#2a2560" position="0.6 0 0"
+           animation__in="property: scale; to: 1.1 1.1 1.1; startEvents: mouseenter; dur: 120"
+           animation__out="property: scale; to: 1 1 1; startEvents: mouseleave; dur: 120">
+      <a-text id="c-sound-label" value="SOUND OFF" align="center" width="1.3" color="#fff" position="0 0 0.05"></a-text>
+    </a-box>
+  </a-entity>
+
+  <a-text id="vr-gen" value="Generation 1" align="center" width="5" color="#c9c5ee" position="0 3.3 -3.6"></a-text>
+
+  <a-entity id="rig" position="0 0 0">
+    <a-camera position="0 1.6 0" look-controls="pointerLockEnabled: false"></a-camera>
+    <a-entity laser-controls="hand: right" raycaster="objects: .clickable; far: 12"></a-entity>
+    <a-entity laser-controls="hand: left" raycaster="objects: .clickable; far: 12"></a-entity>
+  </a-entity>
+</a-scene>
+
+<script>
+/*PURE-START*/
+const R = (a, b) => a + Math.random() * (b - a);
+const RANGE = {
+  hue: [0, 360], sat: [0.55, 1], lit: [0.45, 0.68], p: [2, 7], q: [1, 6], tube: [0.03, 0.16],
+  spin: [0.1, 1.1], pulse: [0, 0.22], orbs: [0, 12], orbSpeed: [0.2, 1.4], glow: [0.4, 1.6],
+};
+const GENES = Object.keys(RANGE);
+const INTEGER = new Set(['p', 'q', 'orbs']);
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const clamp = (v, [lo, hi]) => Math.min(hi, Math.max(lo, v));
+
+function tidy(g) {
+  GENES.forEach((k) => { g[k] = clamp(g[k], RANGE[k]); if (INTEGER.has(k)) g[k] = Math.round(g[k]); });
+  g.hue = ((g.hue % 360) + 360) % 360;
+  while (gcd(g.p, g.q) !== 1) g.q = g.q >= RANGE.q[1] ? RANGE.q[0] : g.q + 1; // a torus knot needs coprime p and q
+  return g;
+}
+function randomGenome(bias) {
+  const g = {};
+  GENES.forEach((k) => { const r = (bias && bias[k]) || RANGE[k]; g[k] = R(r[0], r[1]); });
+  return tidy(g);
+}
+function breed(parents) {
+  const a = parents[Math.floor(Math.random() * parents.length)];
+  const b = parents[Math.floor(Math.random() * parents.length)];
+  const g = {};
+  GENES.forEach((k) => {
+    if (k === 'hue') g[k] = Math.random() < 0.5 ? a[k] : b[k]; // colours are inherited whole, not averaged
+    else g[k] = Math.random() < 0.3 ? (a[k] + b[k]) / 2 : (Math.random() < 0.5 ? a[k] : b[k]);
+    if (Math.random() < 0.4) { const span = RANGE[k][1] - RANGE[k][0]; g[k] += (Math.random() - 0.5) * 2 * span * (k === 'hue' ? 0.08 : 0.25); }
+  });
+  return tidy(g);
+}
+const MOODS = [
+  [/calm|ocean|sea|water|peace|quiet|still/, { hue: [190, 230], spin: [0.1, 0.4], pulse: [0.02, 0.1], orbSpeed: [0.2, 0.5] }],
+  [/fire|anger|angry|energy|rage|loud|storm/, { hue: [0, 30], spin: [0.7, 1.1], pulse: [0.1, 0.22], orbSpeed: [0.9, 1.4] }],
+  [/forest|nature|growth|garden|green|spring/, { hue: [100, 150], orbs: [4, 12] }],
+  [/night|dream|space|star|mystery|dark|moon/, { hue: [250, 290], spin: [0.1, 0.5], orbs: [6, 12] }],
+  [/joy|sun|happy|bright|summer|gold|celebrate/, { hue: [38, 58], spin: [0.5, 1], pulse: [0.08, 0.2] }],
+  [/love|rose|heart|warm|tender|soft/, { hue: [320, 350], pulse: [0.1, 0.2], glow: [0.9, 1.6] }],
+];
+function moodBias(text) {
+  const t = String(text).toLowerCase(); let bias = null;
+  MOODS.forEach(([re, b]) => { if (re.test(t)) bias = Object.assign(bias || {}, b); });
+  return bias;
+}
+/*PURE-END*/
+
+/* Stars */
+AFRAME.registerComponent('stars', {
+  init() {
+    const T = AFRAME.THREE, n = 600, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const r = 16 + Math.random() * 10, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+      pos[i * 3] = r * Math.sin(ph) * Math.cos(th); pos[i * 3 + 1] = Math.abs(r * Math.cos(ph)) + 0.5; pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+    }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+    this.el.setObject3D('points', new T.Points(geo, new T.PointsMaterial({ color: 0xffffff, size: 0.07, sizeAttenuation: true })));
+  },
+});
+
+/* One artwork: a torus knot with orbiting lights, driven by a genome */
+AFRAME.registerComponent('evo-art', {
+  init() {
+    const el = this.el; this.g = null; this.liked = false; this.phase = Math.random() * 6; this.state = 'idle'; this.t = 0; this.pending = null;
+    this.knot = document.createElement('a-entity'); el.appendChild(this.knot);
+    this.orbGroup = document.createElement('a-entity'); el.appendChild(this.orbGroup);
+    this.orbs = [];
+    for (let i = 0; i < 12; i++) { const o = document.createElement('a-sphere'); o.setAttribute('radius', 0.05); o.setAttribute('segments-width', 12); o.setAttribute('segments-height', 8); this.orbGroup.appendChild(o); this.orbs.push(o); }
+    this.halo = document.createElement('a-torus');
+    this.halo.setAttribute('radius', 0.82); this.halo.setAttribute('radius-tubular', 0.014); this.halo.setAttribute('material', 'shader: flat; color: #12b8a6');
+    this.halo.setAttribute('visible', false); el.appendChild(this.halo);
+    el.addEventListener('click', () => { this.liked = !this.liked; this.paint(); el.sceneEl.emit('art-toggle', { art: this }); });
+  },
+  set(g, instant) {
+    this.pending = g;
+    if (instant || !this.g) { this.apply(g); this.state = 'in'; this.t = 0; } else { this.state = 'out'; this.t = 0; }
+  },
+  apply(g) {
+    this.g = g;
+    const col = `hsl(${Math.round(g.hue)}, ${Math.round(g.sat * 100)}%, ${Math.round(g.lit * 100)}%)`;
+    this.knot.setAttribute('geometry', { primitive: 'torusKnot', p: g.p, q: g.q, radius: 0.38, radiusTubular: g.tube, segmentsTubular: 128, segmentsRadial: 12 });
+    this.knot.setAttribute('material', { color: col, emissive: col, emissiveIntensity: g.glow * 0.55, metalness: 0.6, roughness: 0.3 });
+    const comp = `hsl(${Math.round((g.hue + 150) % 360)}, 90%, 65%)`;
+    this.orbs.forEach((o, i) => { o.setAttribute('visible', i < g.orbs); o.setAttribute('material', { color: comp, emissive: comp, emissiveIntensity: 0.9 }); });
+  },
+  paint() { this.halo.setAttribute('visible', this.liked); },
+  tick(time, dt) {
+    const s = dt / 1000, t = time / 1000; let scale = 1;
+    if (this.state === 'out') { this.t += s; scale = Math.max(0.001, 1 - this.t / 0.35); if (this.t >= 0.35) { this.apply(this.pending); this.state = 'in'; this.t = 0; } }
+    else if (this.state === 'in') { this.t += s; const k = Math.min(1, this.t / 0.7); scale = 1 - Math.pow(1 - k, 3); if (k >= 1) this.state = 'idle'; }
+    const g = this.g; if (!g) return;
+    const pulse = 1 + Math.sin(t * 2 + this.phase) * g.pulse;
+    this.knot.object3D.scale.setScalar(Math.max(0.001, scale * pulse));
+    this.knot.object3D.rotation.y += g.spin * s; this.knot.object3D.rotation.x = Math.sin(t * 0.3 + this.phase) * 0.4;
+    for (let i = 0; i < g.orbs; i++) {
+      const a = t * g.orbSpeed + (i * Math.PI * 2) / g.orbs, r = 0.72 + 0.12 * Math.sin(t + i);
+      this.orbs[i].object3D.position.set(Math.cos(a) * r, Math.sin(a * 1.3 + i) * 0.35, Math.sin(a) * r);
+      this.orbs[i].object3D.scale.setScalar(Math.max(0.001, scale));
+    }
+  },
+});
+
+const scene = document.querySelector('a-scene');
+const $ = (id) => document.getElementById(id);
+let arts = [], gen = 1, bias = null, soundOn = false, ctx = null;
+
+function build() {
+  const gallery = $('gallery');
+  [-60, -36, -12, 12, 36, 60].forEach((deg) => {
+    const a = (deg * Math.PI) / 180, e = document.createElement('a-entity');
+    e.setAttribute('position', `${(3.4 * Math.sin(a)).toFixed(3)} 1.5 ${(-3.4 * Math.cos(a)).toFixed(3)}`);
+    e.setAttribute('rotation', `0 ${-deg} 0`);
+    e.setAttribute('evo-art', ''); e.classList.add('clickable');
+    const hit = document.createElement('a-sphere'); hit.setAttribute('radius', 0.85); hit.setAttribute('material', 'visible: false'); hit.classList.add('clickable'); // a generous click target
+    hit.addEventListener('click', (ev) => { ev.stopPropagation(); e.emit('click'); });
+    e.appendChild(hit);
+    const plinth = document.createElement('a-cylinder'); plinth.setAttribute('radius', 0.32); plinth.setAttribute('height', 0.9); plinth.setAttribute('position', '0 -1.05 0'); plinth.setAttribute('color', '#1a1736'); plinth.setAttribute('material', 'metalness: 0.4; roughness: 0.5');
+    e.appendChild(plinth);
+    gallery.appendChild(e); arts.push(e);
+  });
+}
+const comps = () => arts.map((a) => a.components['evo-art']);
+
+function labels() {
+  $('gen').textContent = gen; $('liked').textContent = comps().filter((c) => c.liked).length;
+  $('vr-gen').setAttribute('value', `Generation ${gen}  |  look at an artwork and click it to keep it`);
+}
+function note(hue, delay) {
+  if (!soundOn || !ctx) return;
+  const SCALE = [0, 2, 4, 7, 9], idx = Math.floor((hue / 360) * 15), semis = SCALE[idx % 5] + 12 * Math.floor(idx / 5), f = 220 * Math.pow(2, semis / 12);
+  const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + delay;
+  o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.1, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.1);
+  o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + 1.2);
+}
+function chime() { comps().forEach((c, i) => c.g && note(c.g.hue, i * 0.12)); }
+
+function startOver() { gen = 1; comps().forEach((c) => { c.liked = false; c.paint(); c.set(randomGenome(bias)); }); labels(); chime(); }
+function evolve() {
+  const cs = comps(), liked = cs.filter((c) => c.liked), parents = (liked.length ? liked : cs).map((c) => c.g);
+  const keepSome = liked.length > 0 && liked.length < cs.length;
+  cs.forEach((c) => { if (keepSome && c.liked) { c.liked = false; c.paint(); } else { c.liked = false; c.paint(); c.set(breed(parents)); } });
+  gen++; labels(); chime();
+}
+function toggleSound() {
+  soundOn = !soundOn;
+  if (soundOn) { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); chime(); }
+  $('b-sound').setAttribute('aria-pressed', String(soundOn)); $('b-sound').textContent = soundOn ? 'Sound on' : 'Sound off';
+  $('c-sound-label').setAttribute('value', soundOn ? 'SOUND ON' : 'SOUND OFF');
+}
+function seedMood() {
+  const b = moodBias($('mood').value);
+  if (!b) { $('msg').textContent = 'No match. Try calm, fire, forest, night, joy or love.'; return; }
+  bias = b; $('msg').textContent = 'Seeded. This is a simple keyword map, not a language model.'; startOver();
+}
+
+scene.addEventListener('loaded', () => {
+  build();
+  setTimeout(() => { comps().forEach((c) => c.set(randomGenome(null), true)); labels(); }, 0);
+});
+scene.addEventListener('art-toggle', (e) => { labels(); if (e.detail.art.liked && e.detail.art.g) note(e.detail.art.g.hue, 0); });
+
+$('b-evolve').addEventListener('click', evolve);
+$('b-rand').addEventListener('click', () => { bias = null; $('mood').value = ''; $('msg').textContent = ''; startOver(); });
+$('b-sound').addEventListener('click', toggleSound);
+$('b-mood').addEventListener('click', seedMood);
+$('mood').addEventListener('keydown', (e) => { if (e.key === 'Enter') seedMood(); });
+$('c-evolve').addEventListener('click', evolve);
+$('c-rand').addEventListener('click', () => { bias = null; startOver(); });
+$('c-sound').addEventListener('click', toggleSound);
+window.addEventListener('keydown', (e) => {
+  if (e.target && e.target.tagName === 'INPUT') return;
+  if (e.key === 'e' || e.key === 'E') evolve();
+  if (e.key === 'r' || e.key === 'R') { bias = null; startOver(); }
+});
+</script>
+</body>
+</html>
