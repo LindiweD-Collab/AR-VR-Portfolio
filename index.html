@@ -36,7 +36,7 @@
   :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
   .wrap { width: min(1160px, 100% - 48px); margin-inline: auto; }
 
-  /* ── Header ── */
+  /* Header */
   header.top { position: sticky; top: 0; z-index: 30; background: rgba(236,234,246,0.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
   .top-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
   .brand { font-family: var(--display); font-weight: 800; font-size: 1.15rem; text-decoration: none; letter-spacing: -0.01em; }
@@ -45,7 +45,7 @@
   nav.links a:hover { color: var(--ink); border-bottom-color: var(--blue); }
   @media (max-width: 640px) { nav.links { gap: 16px; font-size: 0.88rem; } }
 
-  /* ── Hero ── */
+  /* Hero */
   .hero { padding: 64px 0 80px; }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; }
   .hero h1 { font-family: var(--display); font-weight: 800; font-size: clamp(3.1rem, 9.5vw, 8rem); line-height: 0.95; letter-spacing: -0.035em; margin: 0 0 22px; }
@@ -84,7 +84,7 @@
   }
   @media (prefers-reduced-motion: reduce) { .floor, .orb { animation: none; } html { scroll-behavior: auto; } }
 
-  /* ── Sections ── */
+  /* Sections */
   section.block { padding: 84px 0; }
   section.block.alt { background: var(--soft); border-block: 1px solid var(--line); }
   h2.title { font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 4.6vw, 3.1rem); letter-spacing: -0.025em; line-height: 1.05; margin: 0 0 14px; }
@@ -121,8 +121,8 @@
   .gallery img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .25s; }
   .gallery a:hover img { transform: scale(1.04); }
   .gallery figcaption { font-size: 0.82rem; color: var(--muted); padding: 5px 2px 0; }
-  .links { display: flex; flex-wrap: wrap; gap: 14px; }
-  .links a { font-weight: 700; color: var(--blue-d); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .proj-links { display: flex; flex-wrap: wrap; gap: 14px; }
+  .proj-links a { font-weight: 700; color: var(--blue-d); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
   /* Skills */
   .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 34px 44px; }
@@ -138,6 +138,11 @@
   .contact-links { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 20px; font-weight: 700; }
   footer { padding: 34px 0 44px; color: var(--muted); font-size: 0.92rem; border-top: 1px solid var(--line); }
 
+  /* Shown only if JavaScript is off or fails */
+  .nojs { padding: 40px 0; }
+  .nojs h1 { font-family: var(--display); font-weight: 800; font-size: 2.4rem; margin: 0 0 8px; }
+  .nojs a { font-weight: 700; color: var(--blue-d); }
+
   /* Video dialog */
   dialog { width: min(980px, 94vw); padding: 0; border: 0; border-radius: 16px; background: #000; overflow: hidden; }
   dialog::backdrop { background: rgba(23,19,58,0.65); backdrop-filter: blur(4px); }
@@ -145,63 +150,6 @@
   dialog iframe, dialog video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   dialog .close { position: absolute; top: 10px; right: 10px; z-index: 3; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--white); color: var(--ink); font-size: 1.4rem; line-height: 1; cursor: pointer; }
   [hidden] { display: none !important; }
-
-
-  .svg-icon {
-  width: 22px;
-  height: 22px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  vertical-align: middle;
-  margin-right: 7px;
-  color: #469bd1;
-  filter: drop-shadow(0 0 5px rgba(70, 155, 209, 0.35));
-}
-
-.svg-icon svg {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Modern breathing/pulse effect */
-.svg-icon.pulse {
-  animation: iconPulse 2.2s ease-in-out infinite;
-}
-
-@keyframes iconPulse {
-  0%,
-  100% {
-    transform: scale(1);
-    filter: drop-shadow(0 0 3px rgba(70, 155, 209, 0.25));
-  }
-
-  50% {
-    transform: scale(1.12);
-    filter: drop-shadow(0 0 10px rgba(70, 155, 209, 0.75));
-  }
-}
-
-/* Interactive hover */
-.svg-icon:hover {
-  transform: scale(1.25) rotate(-4deg);
-  color: #7c3aed;
-  filter: drop-shadow(0 0 12px rgba(124, 58, 237, 0.8));
-}
-
-/* Keep role icons nicely spaced */
-.profile-icons {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-right: 10px;
-}
-
 </style>
 </head>
 
@@ -218,6 +166,16 @@
     </nav>
   </div>
 </header>
+
+<noscript>
+  <div class="wrap nojs">
+    <h1>Lindiwe Dlomo</h1>
+    <p>Software Developer, Business Analyst and XR Designer, Johannesburg, South Africa.</p>
+    <p>This portfolio needs JavaScript to display my projects. You can reach me at
+      <a href="mailto:lindiwed@techbridgeinnovations.co.za">lindiwed@techbridgeinnovations.co.za</a>
+      or see my code on <a href="https://github.com/LindiweD-Collab/AR-VR-Portfolio">GitHub</a>.</p>
+  </div>
+</noscript>
 
 <main id="top">
   <!-- Hero + showreel viewport -->
@@ -305,44 +263,38 @@
 
 <script>
 
+/* ═════════════════════════════════════════════════════════════
+   CONFIG: edit only this block
+   ═════════════════════════════════════════════════════════════ */
 
 const PROFILE = {
   name: 'Lindiwe Dlomo',
-
-  role: '~ Software Developer · ~ Business Analyst · ~ XR Designer',
-
+  role: 'Software Developer, Business Analyst and XR Designer',
   statement:
     'I build software and design immersive VR and AR experiences, turning real learning and business needs into things people can step into.',
-
   email: 'lindiwed@techbridgeinnovations.co.za',
-
-  cell: '0761097412',
-
   linkedin: 'https://linkedin.com/in/lindiwedlomo-b50050b8',
-
   github: 'https://github.com/LindiweD-Collab',
-
   location: 'Johannesburg, South Africa',
 };
 
+/* Add a YouTube, Vimeo, Google Drive or .mp4 link in url to switch the showreel on. */
 const SHOWREEL = {
   url: '',
   caption: 'Showreel',
 };
 
-
 /* One object per project. Empty fields are not shown.
    category must be one of: 'XR / VR', 'Game Design', 'Animation', 'Interactive'.
    media: image = a URL or relative path (e.g. 'img/vr-lab.jpg'); video = a YouTube/Vimeo/Drive/.mp4 link.
-   Replace or extend the entry below with what you actually built.
 
-   TEMPLATE (copy, paste above and fill in):
+   TEMPLATE (copy, paste into PROJECTS and fill in):
    {
      title: 'Project name',
      category: 'Game Design',
      year: '2025',
-     org: 'Where it was made (TechBridge Innovations, Umuzi, personal project)',
-     role: 'What you did (designer, developer, animator, all of the above)',
+     org: 'Where it was made',
+     role: 'What you did',
      summary: 'Two sentences: what it is and who it is for.',
      details: ['One thing you designed or built', 'Another decision or feature'],
      tools: ['Tools and engines you used'],
@@ -357,10 +309,7 @@ const PROJECTS = [
   {
     title: 'Immersive VR and AR learning experiences',
     category: 'XR / VR',
-
-
-    year: '2026',
-
+    year: '2024 to 2026',
     org: 'TechBridge Innovations',
     role: 'XR designer',
     summary:
@@ -440,6 +389,7 @@ const PROJECTS = [
       { label: 'Source code', url: 'https://github.com/LindiweD-Collab/AR-VR-Portfolio/tree/main/XR-Emergency-Response' },
     ],
   },
+
   {
     title: 'XR Interview Simulator',
     category: 'XR / VR',
@@ -467,11 +417,34 @@ const PROJECTS = [
       { label: 'Source code', url: 'https://github.com/LindiweD-Collab/AR-VR-Portfolio/tree/main/XR-Interview-Simulator' },
     ],
   },
-
+  {
+    title: 'Living Canvas',
+    category: 'XR / VR',
+    year: '2026',
+    org: 'Personal project',
+    role: 'XR artist and developer',
+    summary:
+      'An immersive artwork that evolves. Six sculptures float around you, each grown from its own set of genes. You choose the ones you like and the system breeds the next generation. It plays on a laptop, a phone or a VR headset.',
+    details: [
+      'Used interactive evolutionary computation: each artwork has a genome (colour, knot shape, spin, pulse, orbiting lights, glow), and your choices act as the fitness function. Liked artworks are kept, and the rest are replaced by children made by crossover and mutation.',
+      'Built a generative sound layer where each artwork plays a note taken from its colour, so every generation has its own chord.',
+      'Added a mood seed (calm, fire, forest, night, joy, love) that biases the first generation. It is a simple keyword map, not a language model.',
+      'Designed one set of controls for a mouse, a finger and VR controllers, with a floating console inside the scene.',
+    ],
+    tools: ['A-Frame', 'WebXR', 'Three.js', 'JavaScript', 'Web Audio'],
+    outcome: '',
+    image: '',
+    video: '',
+    gallery: [],
+    links: [
+      { label: 'Enter the artwork', url: 'XR-Living-Canvas/' },
+      { label: 'Source code', url: 'https://github.com/LindiweD-Collab/AR-VR-Portfolio/tree/main/XR-Living-Canvas' },
+    ],
+  },
 ];
 
 const SKILL_GROUPS = [
-  { title: 'Extended reality', items: 'Virtual Reality (VR), Augmented Reality (AR), XR Development, Immersive Experience Design, XR Prototyping, Spatial UI/UX, 3D Interaction Design' },
+  { title: 'Extended reality', items: 'Virtual Reality (VR), Augmented Reality (AR), XR Development, Immersive Experience Design, XR Prototyping, Spatial UI/UX, 3D Interaction Design, Generative and Immersive Art' },
   { title: 'Software development', items: 'Python, JavaScript, C#, SQL, React, Django, .NET, Object-Oriented Programming, SDLC' },
   { title: 'Design', items: 'Adobe Photoshop, Adobe Illustrator, Adobe InDesign, Canva, UI Mockups, Typography, Layout Design, Visual Communication, Infographics, Branding and Identity Design' },
   { title: 'Cloud, data and delivery', items: 'Google Cloud Platform, Docker, CI/CD, Power BI, PostgreSQL, MongoDB, Agile, Scrum, Kanban' },
@@ -548,9 +521,9 @@ if (reel) {
 
 /* Projects */
 const projects = PROJECTS.filter((p) => p && p.title);
-   $('work-intro').textContent = projects.length
-     ? 'Four WebXR projects: one that teaches, one that entertains, one that simulates and one that prepares you for work.'
-     : 'Projects are being added.';
+$('work-intro').textContent = projects.length
+  ? 'WebXR projects covering learning, play, workplace safety and interview practice.'
+  : 'Projects are being added.';
 
 const categories = [...new Set(projects.map((p) => p.category).filter(Boolean))];
 let activeCat = 'All';
@@ -582,7 +555,7 @@ function projectHTML(p, i) {
         ${details}
         ${facts.length ? `<dl>${facts.join('')}</dl>` : ''}
         ${gallery ? `<div class="gallery">${gallery}</div>` : ''}
-        ${links ? `<div class="links">${links}</div>` : ''}
+        ${links ? `<div class="proj-links">${links}</div>` : ''}
       </div>
     </article>`;
 }
