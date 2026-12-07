@@ -4,19 +4,15 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Interview Ready XR | An Immersive Interview Practice Experience</title>
-
-<meta name="description" content="Step into a simulated job interview. Practise responding to six realistic questions, receive immediate coaching and explore a personalised competency report in an interactive WebXR environment." />
-
+<meta name="description" content="Step into a simulated job interview. Answer six realistic questions in your own words, including a real problem you have solved, and get coaching and a personalised practice report in an interactive WebXR environment." />
 <meta name="theme-color" content="#03045E" />
-
 <meta property="og:title" content="Interview Ready XR | Triad Immersive Studio" />
 <meta property="og:description" content="A virtual interview experience designed to help emerging professionals practise, reflect and prepare for the workplace." />
 <meta property="og:type" content="website" />
 <style>
   :root { --deep:#03045E; --ocean:#0077B6; --sea:#00B4D8; --aqua:#CAF0F8; --gold:#F4B942; --coral:#FF7B6B; --green:#2BB673; --ink:#10264A; --paper:#FFFFFF; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #CAF0F8; color: var(--ink);
-    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #CAF0F8; color: var(--ink); font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
   .hidden { display: none !important; }
   #ui { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
   button { font-family: inherit; cursor: pointer; }
@@ -25,16 +21,16 @@
   .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--deep); } .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--deep); }
   .btn.gold { background: var(--gold); color: var(--deep); box-shadow: 0 3px 0 #b9831a; } .btn.big { font-size: 1.2rem; padding: 14px 32px; border-radius: 16px; }
   .btn.ghost { background: #fff; color: var(--ocean); box-shadow: 0 3px 0 #b9d7ee; border: 1px solid #b9d7ee; }
-  .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .btn:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   #hud-left { position: absolute; top: 14px; left: 14px; width: 280px; } #hud-right { position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; max-width: 60vw; }
   #hud-right .btn { padding: 7px 12px; font-size: 0.8rem; }
   .role small { display: block; font-weight: 800; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ocean); } .role b { display: block; font-size: 1rem; line-height: 1.25; margin: 2px 0 6px; }
   .progress { display: flex; gap: 6px; align-items: center; font-size: 0.8rem; font-weight: 700; color: #4a6485; } .progress .dots { display: flex; gap: 5px; margin-left: auto; }
   .progress .dots i { width: 14px; height: 14px; border-radius: 50%; background: #dbe8f5; border: 2px solid #b9d7ee; } .progress .dots i.now { border-color: var(--gold); background: var(--gold); } .progress .dots i.done { background: var(--green); border-color: var(--green); }
-  #toast { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%) translateY(20px); max-width: min(620px, 90vw); text-align: center; font-weight: 700; font-size: 1rem; line-height: 1.3; background: var(--deep); color: #fff; border-radius: 14px; padding: 11px 20px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; }
+  #toast { position: absolute; left: 50%; top: 74px; transform: translateX(-50%) translateY(-10px); max-width: min(560px, 90vw); text-align: center; font-weight: 700; font-size: 0.95rem; line-height: 1.3; background: var(--deep); color: #fff; border-radius: 14px; padding: 10px 18px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .screen { position: absolute; inset: 0; display: grid; padding: 18px; background: rgba(3,4,94,0.55); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); pointer-events: auto; overflow-y: auto; }
-  .panel { margin: auto; width: min(660px, 100%); background: var(--paper); border-radius: 24px; overflow: hidden; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.35); }
+  .screen { position: absolute; inset: 0; display: grid; padding: 18px; background: rgba(3,4,94,0.55); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); pointer-events: auto; overflow-y: auto; overscroll-behavior: contain; }
+  .panel { margin: auto; width: min(660px, 100%); background: var(--paper); border-radius: 24px; overflow: hidden; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.35); max-height: calc(100dvh - 36px); overflow-y: auto; }
   .panel .top { background: linear-gradient(135deg, var(--deep), var(--ocean)); color: #fff; padding: 26px 26px 22px; } .panel .body { padding: 22px 26px 26px; }
   .tagline { display: inline-block; background: var(--gold); color: var(--deep); font-weight: 800; font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 20px; padding: 4px 14px; }
   h1.title { margin: 12px 0 4px; font-size: clamp(1.9rem, 6.5vw, 3rem); line-height: 1.02; font-weight: 800; letter-spacing: -0.02em; } h1.title em { font-style: normal; color: var(--gold); }
@@ -44,142 +40,25 @@
   .bars { text-align: left; margin: 4px 0 8px; } .bar { display: grid; grid-template-columns: 150px 1fr 48px; gap: 10px; align-items: center; margin: 9px 0; font-weight: 700; font-size: 0.92rem; } .bar .track { height: 14px; border-radius: 8px; background: #E1EEF8; overflow: hidden; } .bar .fill { height: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--sea), var(--ocean)); width: 0; transition: width 0.9s ease; } .bar .pct { text-align: right; }
   .overall { margin: 14px 0 8px; background: linear-gradient(135deg, var(--deep), var(--ocean)); color: #fff; border-radius: 16px; padding: 14px; } .overall .n { font-size: 2.6rem; font-weight: 800; line-height: 1; } .overall .rec { display: inline-block; margin-top: 8px; background: var(--gold); color: var(--deep); font-weight: 800; letter-spacing: 0.06em; border-radius: 10px; padding: 4px 14px; font-size: 0.92rem; }
   .tips { text-align: left; background: #FFF8E6; border-left: 6px solid var(--gold); border-radius: 10px; padding: 10px 14px; margin: 12px 0; font-size: 0.88rem; font-weight: 600; line-height: 1.45; } .tips b { color: #b9831a; }
-  .qs { text-align: left; font-size: 0.82rem; font-weight: 600; margin: 8px 0; } .qs div { display: flex; justify-content: space-between; gap: 10px; padding: 5px 2px; border-bottom: 1px solid #e3eef7; } .qs .strong { color: var(--green); font-weight: 800; } .qs .okay { color: #c98a14; font-weight: 800; } .qs .weak { color: var(--coral); font-weight: 800; }
+  .qs { text-align: left; font-size: 0.85rem; font-weight: 600; margin: 8px 0; } .qs details { border-bottom: 1px solid #e3eef7; padding: 5px 2px; } .qs summary { display: flex; justify-content: space-between; gap: 10px; cursor: pointer; }
+  .qs .strong { color: var(--green); font-weight: 800; } .qs .okay { color: #c98a14; font-weight: 800; } .qs .weak { color: var(--coral); font-weight: 800; }
+  .qs .ans { margin: 6px 0; padding: 8px 10px; background: #EEF8FD; border-radius: 8px; font-weight: 500; white-space: pre-wrap; } .qs .imp { margin: 3px 0; color: #8a5a00; font-weight: 600; }
   #help { position: absolute; top: 74px; right: 14px; width: min(330px, 92vw); font-size: 0.86rem; line-height: 1.5; font-weight: 600; } #help h2 { margin: 0 0 6px; font-size: 1rem; } #help ul { margin: 0; padding-left: 18px; } #help li { margin-bottom: 4px; }
   .credit { position: absolute; left: 14px; bottom: 10px; font-size: 0.72rem; font-weight: 800; color: var(--deep); opacity: 0.8; pointer-events: none; }
-  @media (max-width: 760px) { #hud-left { width: 190px; } .role b { font-size: 0.86rem; } .credit { display: none; } #btn-voice, #btn-sound, #btn-restart { display: none; } #toast { bottom: 20px; font-size: 0.9rem; } .bar { grid-template-columns: 110px 1fr 42px; font-size: 0.82rem; } }
+  #answer-box, #fb-box { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(700px, calc(100vw - 20px)); max-height: 58vh; overflow-y: auto; padding: 12px 14px; }
+  .ab-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font-size: 0.92rem; } .ab-count { font-size: 0.78rem; font-weight: 700; color: #4a6485; }
+  .ab-hint { margin: 4px 0 8px; font-size: 0.84rem; font-weight: 600; color: #4a6485; line-height: 1.4; }
+  .ab-star { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; } .ab-star span { font-size: 0.78rem; font-weight: 800; padding: 3px 10px; border-radius: 20px; background: #EEF3F8; color: #6b7f96; } .ab-star span.on { background: #E3F8EE; color: #1b7f50; }
+  #ab-text { display: block; width: 100%; min-height: 92px; font: inherit; font-size: 1rem; line-height: 1.45; padding: 10px 12px; border: 2px solid #cfe3f3; border-radius: 12px; resize: vertical; color: var(--ink); background: #fff; }
+  .ab-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; } .ab-row .btn:last-child { margin-left: auto; } .ab-status { font-size: 0.8rem; font-weight: 700; color: var(--coral); }
+  #fb-box ul { list-style: none; margin: 8px 0; padding: 0; font-size: 0.9rem; font-weight: 600; line-height: 1.45; } #fb-box li { margin: 4px 0; } #fb-box .g { color: #1b7f50; } #fb-box .r { color: #8a5a00; }
+  #fb-box .q-strong { color: var(--green); } #fb-box .q-okay { color: #c98a14; } #fb-box .q-weak { color: var(--coral); }
   .a-enter-vr-button, .a-enter-ar-button { z-index: 11; }
-  /* Accessibility and responsive improvements */
-button:focus-visible,
-.answer-accessible:focus-visible {
-  outline: 4px solid var(--gold);
-  outline-offset: 4px;
-}
-
-.screen {
-  overscroll-behavior: contain;
-}
-
-.panel {
-  max-height: calc(100dvh - 36px);
-  overflow-y: auto;
-}
-
-.answer-accessible {
-  display: block;
-  width: 100%;
-  text-align: left;
-  border: 2px solid #cfe3f3;
-  background: #fff;
-  color: var(--ink);
-  border-radius: 12px;
-  padding: 14px;
-  margin: 8px 0;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  font-weight: 600;
-}
-
-.answer-accessible:hover {
-  background: #eef8fd;
-  border-color: var(--ocean);
-}
-
-.answer-accessible:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-#accessible-answers {
-  position: absolute;
-  left: 50%;
-  bottom: 76px;
-  transform: translateX(-50%);
-  width: min(620px, calc(100vw - 24px));
-  max-height: 42vh;
-  overflow-y: auto;
-  pointer-events: auto;
-  padding: 10px;
-  border-radius: 16px;
-  background: rgba(255,255,255,0.97);
-  box-shadow: 0 8px 28px rgba(3,4,94,0.2);
-}
-
-#accessible-answers h2 {
-  font-size: 0.9rem;
-  margin: 0 0 8px;
-}
-
-#accessible-answers .answer-accessible {
-  margin: 6px 0;
-}
-
-#accessible-answers .answer-accessible.selected {
-  border-color: var(--green);
-  background: #f0fff7;
-}
-
-#closing-message {
-  font-size: 0.95rem;
-  line-height: 1.5;
-  color: var(--ink);
-  background: #eef8fd;
-  border-radius: 12px;
-  padding: 12px;
-  margin: 12px 0;
-}
-
-@media (max-width: 760px) {
-  #hud-left {
-    top: 8px;
-    left: 8px;
-    width: min(220px, 58vw);
-  }
-
-  #hud-right {
-    top: 8px;
-    right: 8px;
-    max-width: 38vw;
-    gap: 5px;
-  }
-
-  #hud-right .btn {
-    font-size: 0.72rem;
-    padding: 7px 9px;
-  }
-
-  #btn-voice,
-  #btn-sound,
-  #btn-restart {
-    display: inline-block;
-  }
-
-  .bar {
-    grid-template-columns: 100px 1fr 40px;
-    gap: 6px;
-    font-size: 0.78rem;
-  }
-
-  .panel .top {
-    padding: 20px 16px;
-  }
-
-  .panel .body {
-    padding: 18px 16px 22px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
+  @media (max-width: 760px) { #hud-left { top: 8px; left: 8px; width: min(220px, 58vw); } #hud-right { top: 8px; right: 8px; max-width: 38vw; gap: 5px; } #hud-right .btn { font-size: 0.72rem; padding: 7px 9px; } .role b { font-size: 0.86rem; } .credit { display: none; } #toast { top: 112px; } .bar { grid-template-columns: 100px 1fr 40px; gap: 6px; font-size: 0.78rem; } .panel .top { padding: 20px 16px; } .panel .body { padding: 18px 16px 22px; } #answer-box, #fb-box { max-height: 62vh; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 </style>
 <script src="assets/aframe.min.js"></script>
+<script>window.AFRAME || document.write('<script src="https://aframe.io/releases/1.5.0/aframe.min.js"><\/script>');</script>
 </head>
 
 <body>
@@ -187,6 +66,7 @@ button:focus-visible,
   <div id="hud" class="hidden">
     <div id="hud-left"><div class="card role"><small>Interview</small><b>Junior Business Analyst, Nova Analytics</b><div class="progress"><span id="h-q">Getting settled</span><span class="dots" id="h-dots"></span></div></div></div>
     <div id="hud-right">
+      <button class="btn gold hidden" id="btn-skip" type="button">Skip intro</button>
       <button class="btn ghost" id="btn-help" type="button" aria-expanded="false">Help</button>
       <button class="btn ghost" id="btn-voice" type="button" aria-pressed="true">Voice: on</button>
       <button class="btn ghost" id="btn-sound" type="button" aria-pressed="true">Sound: on</button>
@@ -195,14 +75,22 @@ button:focus-visible,
     <div class="card hidden" id="help" role="region" aria-label="How to use">
       <h2>How it works</h2>
       <ul>
-        <li>The interviewer asks six questions, one at a time. Pick the answer you would give.</li>
-        <li>After each answer you get a short coaching note. Press <b>Next question</b> when you are ready.</li>
-        <li><b>Laptop:</b> drag to look, click an answer. <b>Phone:</b> tap. <b>VR:</b> press the VR button and use the trigger.</li>
-        <li>The interviewer's voice uses your browser's speech. Turn it off with the Voice button.</li>
+        <li>Ms Mokoena asks six questions, one at a time. Answer each in your own words.</li>
+        <li>For the problem-solving question, use a <b>real problem you solved</b>. Say what happened, what you did and the result.</li>
+        <li>Type your answer, or press <b>Dictate</b> to speak it. Press <b>Submit answer</b> (or Ctrl+Enter).</li>
+        <li><b>VR:</b> use the 3D Speak and Send buttons. Press Next to move on.</li>
+        <li>Her voice uses your browser's speech. Turn it off with the Voice button.</li>
       </ul>
     </div>
     <div id="toast" role="status" aria-live="polite"></div>
-    
+    <div class="card hidden" id="answer-box" role="region" aria-label="Your answer">
+      <div class="ab-head"><b id="ab-q"></b><span class="ab-count" id="ab-count">0 words</span></div>
+      <p class="ab-hint" id="ab-hint"></p>
+      <div class="ab-star hidden" id="ab-star" aria-label="STAR checklist"></div>
+      <textarea id="ab-text" maxlength="1500" placeholder="Type your answer here, in your own words..." aria-label="Your answer"></textarea>
+      <div class="ab-row"><button class="btn ghost" id="ab-mic" type="button">&#127908; Dictate</button><span class="ab-status" id="ab-status" aria-live="polite"></span><button class="btn gold" id="ab-send" type="button">Submit answer</button></div>
+    </div>
+    <div class="card hidden" id="fb-box" role="region" aria-label="Coach feedback"></div>
   </div>
 
   <div id="intro" class="screen">
@@ -212,17 +100,12 @@ button:focus-visible,
         <p class="sub">You are interviewing for a Junior Business Analyst role at Nova Analytics. Take a seat. Ms Mokoena is ready for you.</p></div>
       <div class="body">
         <div class="how">
-          <div><b>The format</b>Six questions: about you, your approach, and the technical basics</div>
-          <div><b>Your answers</b>Pick one of three. Each is rated and explained</div>
-          <div><b>The result</b>A report on communication, confidence, technical knowledge and problem solving</div>
+          <div><b>The format</b>Six questions: about you, a real problem you solved, and the analysis basics</div>
+          <div><b>Your answers</b>Type or dictate your own answers. Each one is analysed and coached</div>
+          <div><b>The result</b>A report on communication, confidence, knowledge and problem solving</div>
         </div>
         <button class="btn gold big" id="btn-enter" type="button">Walk into the interview</button>
-        <p class="fine">
-  Educational prototype. Your report is based on the answer options
-  you select in this simulation. It does not assess your actual
-  speaking ability, predict hiring decisions or submit information
-  to an employer. Nova Analytics and its interviewer are fictional.
-</p>
+        <p class="fine">Educational prototype. Your answers are analysed in your browser using a simple checklist (structure, specifics, keywords). This is practice feedback, not an assessment of your ability, and it does not predict hiring decisions or submit anything to an employer. Typed answers are not sent anywhere. If you use Dictate, your browser's speech service may process your voice. Nova Analytics and its interviewer are fictional.</p>
       </div>
     </div>
   </div>
@@ -232,10 +115,10 @@ button:focus-visible,
       <div class="top"><span class="tagline">Interview performance</span><h1 class="title" style="font-size:clamp(1.5rem,5vw,2.2rem)">Your <em>Practice Report</em></h1></div>
       <div class="body">
         <div class="bars" id="o-bars"></div>
-        <div class="overall"><div style="font-size:.74rem;letter-spacing:.1em;font-weight:800;opacity:.85">PRACTICE SCORE</div><div class="n" id="o-overall">0%</div><span class="rec" id="o-rec">PRACTICE PERFOMANCE</span></div>
+        <div class="overall"><div style="font-size:.74rem;letter-spacing:.1em;font-weight:800;opacity:.85">PRACTICE SCORE</div><div class="n" id="o-overall">0%</div><span class="rec" id="o-rec">PRACTICE PERFORMANCE</span></div>
         <div class="tips" id="o-tips"></div>
         <div class="qs" id="o-qs"></div>
-        <div style="margin-top:16px"><button class="btn gold big" id="btn-again" type="button">Practise again</button></div>
+        <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="btn-download" type="button">Download my answers</button><button class="btn gold big" id="btn-again" type="button">Practise again</button></div>
       </div>
     </div>
   </div>
@@ -259,69 +142,103 @@ button:focus-visible,
 (function () {
   'use strict';
   const THREE = AFRAME.THREE;
-  const scene = document.getElementById('scene'), world = document.getElementById('world'), rig = document.getElementById('rig'), camEl = document.getElementById('cam');
+  const scene = document.getElementById('scene'), world = document.getElementById('world'), rig = document.getElementById('rig');
   const $ = (id) => document.getElementById(id);
-
-  const C = { deep: '#03045E', ocean: '#0077B6', sea: '#00B4D8', aqua: '#CAF0F8', gold: '#F4B942', coral: '#FF7B6B', green: '#2BB673', ink: '#10264A', paper: '#FFFFFF', wood: '#B98550', walnut: '#7A4E2D', skin: '#9A6240' };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const C = { deep: '#03045E', ocean: '#0077B6', sea: '#00B4D8', aqua: '#CAF0F8', gold: '#F4B942', coral: '#FF7B6B', green: '#2BB673', ink: '#10264A', paper: '#FFFFFF', walnut: '#7A4E2D', skin: '#9A6240' };
   const FONT = '"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif';
-  const setFont = (ctx, size, weight, fam) => { ctx.font = `${weight || 600} ${size}px ${fam || FONT}`; };
+  const setFont = (ctx, size, weight) => { ctx.font = `${weight || 600} ${size}px ${FONT}`; };
 
-  /* ═══════════ The interview content: edit freely ═══════════ */
+  /* ═══════════ Interview content and answer analysis ═══════════ */
   const SEAT_Z = 2.4, START_Z = 4.2;
-  const DIMS = {
-    comm: 'Communication',
-    conf: 'Professional confidence',
-    tech: 'Business analysis knowledge',
-    prob: 'Analytical problem solving'
-  };
+  const DIMS = { comm: 'Communication', conf: 'Professional confidence', tech: 'Business analysis knowledge', prob: 'Analytical problem solving' };
   const TIPS = {
     comm: 'Structure each answer: make your point first, add one specific example, then finish with the result. Aim for under two minutes.',
     conf: 'Talk about your own contribution using "I", and back every claim with a concrete example. Prepare a short pitch for why you fit the role.',
     tech: 'Learn the core Business Analyst toolkit: clarifying questions, user stories with acceptance criteria, process maps and basic data analysis.',
-    prob: 'Use the STAR method (Situation, Task, Action, Result) and show how you break a big problem into smaller steps.',
+    prob: 'Use the STAR method (Situation, Task, Action, Result) and show how you break a big problem into smaller steps.'
   };
+  /*EVAL-START*/
+  const R = (re) => (t) => re.test(t), NOT = (re) => (t) => !re.test(t), LEN = (a, b) => (t, n) => n >= a && n <= b;
+  const I = (t) => (t.match(/\bI\b/g) || []).length;
+  const HEDGE = /\b(um+|uh+|i guess|not sure|i don'?t know|any job|just need a job|kind of|sort of|whatever)\b/i;
+  const PROBLEM = /\b(problem|issue|challenge|difficult|hard|error|bug|failed|failure|delay\w*|complaint\w*|stuck|couldn'?t|could not|didn'?t work|broke\w*|crash\w*|conflict|mistake\w*|wrong|missing|struggl\w*)\b/i;
+  const ACTION = /\b(analy[sz]\w*|investigat\w*|trac(e|ed|ing)|identif\w*|fix(ed)?|built|creat\w*|asked|check(ed)?|test(ed)?|decid\w*|organi[sz]\w*|wrote|tried|research\w*|work(ed)? out|solv\w*|implement\w*|design\w*|spoke|called|met|review\w*|split|compar\w*|debug\w*|plan(ned)?|learn(ed|t)?|started|began)\b/i;
+  const STEPS = /\b(first|then|next|after that|because|root cause|so i|step by step|started by|began by|once i)\b/i;
+  const RESULT = /\b(result\w*|resolved|improv\w*|reduc\w*|saved|increas\w*|fixed it|success\w*|which meant|so that|ended up|outcome|lesson|learn(ed|t)|worked|completed|passed|delivered|%)|\d+\s?(%|percent|hours|days|minutes)/i;
+  const SITU = /\b(when|while|during|at my|in my|our|my team|last|once|year|semester|project|work|school|university|college|home|community|internship|class|job)\b/i;
   const QUESTIONS = [
-    { short: 'Tell me about yourself', ask: 'Thanks for coming in. To start, tell me about yourself.', dims: ['comm', 'conf'], options: [
-      { q: 'strong', pts: { comm: 3, conf: 3 }, text: 'I am a business analysis learner with a software background. I like turning messy requirements into clear solutions, and I am looking to grow as a junior BA.', note: 'Clear, relevant and confident. You linked your background to the role in a few sentences.' },
-      { q: 'okay', pts: { comm: 1, conf: 2 }, text: 'I studied business analysis. I am hard working, I like working with people and I learn quickly.', note: 'Friendly, but vague. Add one concrete example and connect it to this role.' },
-      { q: 'weak', pts: { comm: 0, conf: 0 }, text: 'Um, I am not sure what to say. I just need a job, any job really.', note: 'Honest, but it sounds unprepared. Prepare a 30-second pitch: who you are, what you have done, what you want.' } ] },
-    { short: 'Why should we hire you?', ask: 'Why should we hire you for this role?', dims: ['conf', 'comm'], options: [
-      { q: 'strong', pts: { conf: 3, comm: 3 }, text: 'I bridge business and technology. I gather requirements, map processes and read the data, and I learn fast, so I can add value from week one.', note: 'Specific strengths tied to the job. Confident without sounding boastful.' },
-      { q: 'okay', pts: { conf: 2, comm: 1 }, text: 'I am a team player and I am passionate about analytics. I will not let you down.', note: 'Positive, but generic. Name the skills that match this role and show proof.' },
-      { q: 'weak', pts: { conf: 1, comm: 0 }, text: 'Because I am better than the other candidates you will see today.', note: 'Claims without evidence can sound arrogant. Talk about what you offer, not about other people.' } ] },
-    { short: 'A difficult problem you solved', ask: 'Tell me about a time you solved a difficult problem.', dims: ['prob', 'comm'], options: [
-      { q: 'strong', pts: { prob: 3, comm: 3 }, text: 'Our report numbers did not match. I traced it to duplicate records, cleaned the data and added a check, so we caught it before it reached the client.', note: 'A textbook STAR answer: situation, action and a clear result.' },
-      { q: 'okay', pts: { prob: 1, comm: 1 }, text: 'I once had a hard problem with a system. I worked on it for hours and finally fixed it.', note: 'There is a story, but no detail. What was the problem, what did you do, and what changed?' },
-      { q: 'weak', pts: { prob: 0, comm: 0 }, text: 'I do not really get difficult problems. If something is hard I usually ask someone else to solve it.', note: 'Asking for help is fine, but interviewers want to see how you think. Always describe your own approach.' } ] },
-    { short: 'Vague requirements', ask: 'A stakeholder asks you to "make the dashboard better". What do you do?', dims: ['tech', 'prob'], options: [
-      { q: 'strong', pts: { tech: 3, prob: 3 }, text: 'I would ask clarifying questions about the goal and the users, agree what "better" means, write it as user stories with acceptance criteria, and confirm before building.', note: 'Exactly the BA approach: clarify, define success, document, then confirm.' },
-      { q: 'okay', pts: { tech: 1, prob: 1 }, text: 'I would redesign it the way I think looks best and show them the result.', note: 'Showing work is good, but you skipped finding out what the stakeholder actually needs.' },
-      { q: 'weak', pts: { tech: 0, prob: 0 }, text: 'I would wait until they tell me exactly what they want.', note: 'Waiting passes the work to someone else. A BA draws the requirements out with questions.' } ] },
-    { short: 'Sales dropped 15%', ask: 'Sales dropped 15% last month. How would you start analysing it?', dims: ['tech', 'prob'], options: [
-      { q: 'strong', pts: { tech: 3, prob: 3 }, text: 'First I would check the data is accurate. Then I would break the drop down by product, region, channel and time, compare with last year, and test hypotheses with the business.', note: 'Structured and practical: validate, segment, compare, then hypothesise.' },
-      { q: 'okay', pts: { tech: 1, prob: 1 }, text: 'I would make a chart of the sales and send it to the manager so they can see the drop.', note: 'A chart helps, but it only shows the drop. The skill is explaining why it happened.' },
-      { q: 'weak', pts: { tech: 0, prob: 0 }, text: 'I would say the market is bad and there is nothing we can do about it.', note: 'Jumping to a conclusion without data is the opposite of analysis. Start with the numbers.' } ] },
-    { short: 'Do you have any questions for us?', ask: 'Last one. Do you have any questions for us?', dims: ['comm', 'conf'], options: [
-      { q: 'strong', pts: { comm: 3, conf: 3 }, text: 'Yes: what does success look like in this role in the first 90 days, and how does the BA team work with the developers day to day?', note: 'Thoughtful questions show real interest and that you are already thinking about the job.' },
-      { q: 'okay', pts: { comm: 1, conf: 1 }, text: 'No, I think you have covered everything.', note: 'Polite, but a missed chance. Always prepare two or three questions of your own.' },
-      { q: 'weak', pts: { comm: 0, conf: 0 }, text: 'Not really. When can I start, and can I leave early on Fridays?', note: 'Save logistics for later. Use this moment to show curiosity about the role and the team.' } ] },
+    { short: 'Tell me about yourself', ask: 'Thanks for coming in. To start, tell me about yourself.', dims: ['comm', 'conf'],
+      hint: 'A short pitch: where you come from, what you can do now, and what you want next. About 30 to 90 words.', crit: [
+      { d: 'comm', t: LEN(25, 130), ok: 'Good length: focused and easy to follow.', no: 'Aim for about 30 to 90 words: a short pitch, not a one-liner or a life story.' },
+      { d: 'comm', t: (t) => /\b(studied|degree|diploma|background|experience|worked|working|trained|graduat\w*|currently|learning|learned)\b/i.test(t) && /\b(looking|want|hope|aim|goal|grow\w*|keen|excited|passionate|seeking|interested)\b/i.test(t), ok: 'You covered your background and where you are heading.', no: 'Cover three things: where you come from, what you can do now, and what you want next.' },
+      { d: 'conf', t: R(/\b(business analy\w*|analyst|BA|requirements|data|process\w*|stakeholders?|nova|role|position)\b/i), ok: 'You connected yourself to this role.', no: 'Link your background to the Business Analyst role.' },
+      { d: 'conf', t: R(/\d|\b(project|built|led|created|delivered|certificate|course|internship|volunteer\w*)\b/i), ok: 'You gave something concrete.', no: 'Add one concrete example, such as a project, course or result.' },
+      { d: 'conf', t: NOT(HEDGE), ok: 'Confident tone with no hedging.', no: 'Avoid filler and hedges like "um", "I guess" or "any job".' }] },
+    { short: 'Why should we hire you?', ask: 'Why should we hire you for this role?', dims: ['conf', 'comm'],
+      hint: 'Name two or three strengths that match the role and prove each with evidence. Talk about you, not other candidates.', crit: [
+      { d: 'conf', t: R(/\b(skill\w*|strength\w*|strong at|good at|experience|ability|able to|bridge|deliver\w*|value|proficient|reliable|learn\w* fast)\b/i), ok: 'You named clear strengths.', no: 'Name two or three specific strengths that match the job.' },
+      { d: 'conf', t: R(/\d|\b(for example|for instance|such as|when i|i have|i've|i built|i led|project\w*)\b/i), ok: 'You backed your claims with evidence.', no: 'Prove each strength with a short example or result.' },
+      { d: 'conf', t: R(/\b(role|team|nova|company|business|analy\w*|requirements|data|stakeholders?)\b/i), ok: 'You tied your answer to the role.', no: 'Connect your strengths to what this role needs.' },
+      { d: 'comm', t: LEN(20, 110), ok: 'Concise and clear.', no: 'Keep it between 25 and 90 words: confident, not rushed or rambling.' },
+      { d: 'comm', t: NOT(/\b(better than|best candidate|everyone else|other candidates|no one|nobody else)\b/i), ok: 'Respectful tone: you talked about yourself, not others.', no: 'Avoid comparing yourself with other candidates. Talk about what you offer.' }] },
+    { short: 'A real problem you solved', ask: 'Tell me about a real problem you have solved yourself. It can be from work, school, a project or even home.', dims: ['prob', 'comm'],
+      hint: 'Use your own real example. Say when it happened, what the problem was, what YOU did step by step, and the result.',
+      star: [['S', 'Situation', R(SITU)], ['T', 'Problem', R(PROBLEM)], ['A', 'Action', (t) => I(t) >= 1 && ACTION.test(t)], ['R', 'Result', R(RESULT)]], crit: [
+      { d: 'prob', t: R(PROBLEM), ok: 'You described a real problem clearly.', no: 'Describe the problem itself: what went wrong or what was difficult?' },
+      { d: 'prob', t: (t) => I(t) >= 2 && ACTION.test(t), ok: 'You explained the actions you personally took.', no: 'Explain what YOU did. Use "I" and action verbs such as analysed, tested, built or asked.' },
+      { d: 'prob', t: R(STEPS), ok: 'You showed your thinking in steps.', no: 'Show how you thought it through: first, then, because...' },
+      { d: 'prob', t: LEN(35, 400), ok: 'You gave enough detail to be convincing.', no: 'Add detail: what exactly was the problem, and how did you find the cause?' },
+      { d: 'prob', t: R(RESULT), ok: 'You finished with a result or a lesson.', no: 'End with the result: what changed, or what did you learn?' },
+      { d: 'comm', t: R(SITU), ok: 'You set the scene (when and where).', no: 'Set the scene first: when, where and who was involved.' },
+      { d: 'comm', t: LEN(40, 230), ok: 'A well-sized story.', no: 'A good story is about 50 to 150 words: enough detail without rambling.' },
+      { d: 'comm', t: (t) => I(t) >= 2, ok: 'You used "I" to own your contribution.', no: 'Say "I" more: describe what you personally did, not only what the team did.' }] },
+    { short: 'Vague requirements', ask: 'A stakeholder asks you to "make the dashboard better". What do you do?', dims: ['tech', 'prob'],
+      hint: 'Think like a Business Analyst: what would you ask, how would you define "better", and how would you confirm it?', crit: [
+      { d: 'tech', t: R(/\b(clarif\w*|ask(ing)?|questions?|understand what|interview\w*|talk to|speak to|meet|workshop|discuss\w*)\b/i), ok: 'You would ask clarifying questions first.', no: 'Start by asking questions to clarify what the stakeholder really wants.' },
+      { d: 'tech', t: R(/\b(goals?|objectives?|purpose|users?|audience|needs?|pain points?|kpis?|metrics?|success|measure\w*)\b/i), ok: 'You focused on the goal and the users.', no: 'Find the goal and the users, and agree how "better" will be measured.' },
+      { d: 'tech', t: R(/\b(user stor\w*|acceptance|criteria|requirements?|document\w*|scope|specification|sign.?off|prototype|wireframe|mock.?up)\b/i), ok: 'You would document the requirements.', no: 'Write it down as requirements, such as user stories with acceptance criteria.' },
+      { d: 'prob', t: R(/\b(first|then|before|after|next|agree|define|prioriti[sz]\w*|iterate)\b/i), ok: 'Your approach is clearly ordered.', no: 'Lay out your steps in order: first, then, after that...' },
+      { d: 'prob', t: R(/\b(confirm\w*|validate\w*|check back|feedback|review\w*|test\w*|demo\w*|sign.?off)\b/i), ok: 'You would confirm with the stakeholder.', no: 'Close the loop: confirm the requirements and get feedback before building.' },
+      { d: 'prob', t: NOT(/\b(i would just|the way i think|wait until they tell|do nothing|guess)\b/i), ok: 'You avoided assuming what they want.', no: 'Do not assume or wait. Draw the requirements out with questions.' }] },
+    { short: 'Sales dropped 15%', ask: 'Sales dropped 15% last month. How would you start analysing it?', dims: ['tech', 'prob'],
+      hint: 'Think: is the data right, where exactly did it drop, what is it compared with, and who can explain why?', crit: [
+      { d: 'tech', t: R(/\b(data|accura\w*|valid\w*|quality|correct|reliable|clean\w*|reconcil\w*|reports?)\b/i), ok: 'You would check the data first.', no: 'Check the data is accurate before drawing conclusions.' },
+      { d: 'tech', t: R(/\b(break\w* (it )?down|segment\w*|by (product|region|channel|customer|store|month|week|category)|products?|region\w*|channels?|customers?|cohorts?|slice\w*)\b/i), ok: 'You would break the drop down into segments.', no: 'Break it down by product, region, channel or customer to find where it dropped.' },
+      { d: 'tech', t: R(/\b(compar\w*|last year|previous|trends?|baseline|benchmark\w*|season\w*|year.on.year|month.on.month)\b/i), ok: 'You would compare with a baseline.', no: 'Compare with last year or previous months to see if it is unusual.' },
+      { d: 'prob', t: R(/\b(hypothes\w*|root cause|why|cause\w*|reasons?|drivers?|factors?)\b/i), ok: 'You would look for the cause, not just the number.', no: 'Form hypotheses about why it dropped, then test them.' },
+      { d: 'prob', t: R(/\b(talk to|speak to|ask|sales team|marketing|stakeholders?|managers?|interview\w*|feedback)\b/i), ok: 'You would involve the people who know the business.', no: 'Talk to sales and marketing to add context the numbers cannot give.' },
+      { d: 'prob', t: NOT(/\b(nothing we can do|market is bad|just the economy|nothing can be done)\b/i), ok: 'You did not jump to a conclusion.', no: 'Avoid blaming the market without evidence. Start with the numbers.' }] },
+    { short: 'Do you have any questions for us?', ask: 'Last one. Do you have any questions for us?', dims: ['comm', 'conf'],
+      hint: 'Write two thoughtful questions about the role, the team or how success is measured.', crit: [
+      { d: 'comm', t: (t) => (/\?/.test(t) || /\b(what|how|can you|could you|would i|do you|is there)\b/i.test(t)) && !/\b(when can i start|leave early)\b/i.test(t), ok: 'You asked real questions.', no: 'Ask one or two actual questions, phrased clearly.' },
+      { d: 'comm', t: LEN(8, 90), ok: 'Clear and well sized.', no: 'Keep it to two short, clear questions.' },
+      { d: 'conf', t: R(/\b(success|first (30|60|90)|90 days|expect\w*|team|growth|develop\w*|training|mentor\w*|onboard\w*|challenges?|projects?|culture|career|learn\w*|tools?|stakeholders?)\b/i), ok: 'Your questions show interest in the role and team.', no: 'Ask about the role: success in the first 90 days, the team, tools or growth.' },
+      { d: 'conf', t: NOT(/\b(salary|pay|leave early|holiday|friday|when can i start|benefits|how much)\b/i), ok: 'You kept logistics for later.', no: 'Save salary and leave questions for later. Show curiosity about the work.' }] }
   ];
+  function evaluate(q, text) {
+    const t = text.trim(), n = (t.match(/\S+/g) || []).length, sum = {}, tot = {}; let pass = 0, all = 0; const ok = [], no = [];
+    q.dims.forEach((d) => { sum[d] = 0; tot[d] = 0; });
+    q.crit.forEach((c) => { const p = n >= 5 && !!c.t(t, n); tot[c.d]++; all++; if (p) { sum[c.d]++; pass++; ok.push(c.ok); } else no.push(c.no); });
+    const pts = {}; q.dims.forEach((d) => { pts[d] = 3 * sum[d] / tot[d]; });
+    const ratio = pass / all, quality = ratio >= 0.7 ? 'strong' : ratio >= 0.4 ? 'okay' : 'weak';
+    return { pts, quality, ok, no };
+  }
+  /*EVAL-END*/
 
   /* ═══════════ State ═══════════ */
-  const S = { gen: 0 };
-  function freshState() { Object.assign(S, { started: false, phase: 'intro', qi: -1, answers: [], voice: true, ended: false }); }
+  const S = { gen: 0, voice: true };
+  function freshState() { Object.assign(S, { started: false, phase: 'intro', qi: -1, answers: [], ended: false }); }
   freshState();
   const live = () => S.started && !S.ended;
   const later = (fn, ms) => { const g = S.gen; return setTimeout(() => { if (g === S.gen) fn(); }, ms); };
-  const rng = (() => { let s = 4242; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-  const shuffle = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 
   /* ═══════════ Sound ═══════════ */
   let ac = null, muted = false;
   function tone(f, d, type, v, delay, to) { if (muted) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(v || 0.04, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d); } catch (e) { /* optional */ } }
   const sfx = { click: () => tone(540, 0.06, 'triangle', 0.04), chime: () => { tone(784, 0.2, 'sine', 0.04); tone(1047, 0.3, 'sine', 0.04, 0.12); }, soft: () => tone(420, 0.2, 'sine', 0.03, 0, 330), low: () => tone(240, 0.28, 'triangle', 0.035, 0, 180), win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'sine', 0.045, i * 0.11)) };
 
-  /* ═══════════ Helpers (same toolkit as the other projects) ═══════════ */
+  /* ═══════════ Scene helpers ═══════════ */
   const mk = (tag, attrs) => { const e = document.createElement(tag); if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
   const add = (p, e) => { p.appendChild(e); return e; };
   const P = (x, y, z) => `${x} ${y} ${z}`;
@@ -332,12 +249,12 @@ button:focus-visible,
   const blob = (p, x, z, rx, rz) => add(p, mk('a-circle', { position: P(x, 0.014, z), rotation: '-90 0 0', radius: 1, scale: `${rx} ${rz} 1`, material: 'shader: flat; color: #1b2a3a; opacity: 0.15; transparent: true; depthWrite: false' }));
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-  function wrap(ctx, text, x, y, maxW, lh) { const words = String(text).split(' '); let line = '', yy = y; for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, yy); line = w; yy += lh; } else line = t; } if (line) { ctx.fillText(line, x, yy); yy += lh; } return yy; }
+  function wrap(ctx, text, x, y, maxW, lh) { const words = String(text).split(/\s+/); let line = '', yy = y; for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, yy); line = w; yy += lh; } else line = t; } if (line) { ctx.fillText(line, x, yy); yy += lh; } return yy; }
   function fit(ctx, text, maxW, size, weight) { let s = size; setFont(ctx, s, weight); while (ctx.measureText(text).width > maxW && s > 10) { s -= 1; setFont(ctx, s, weight); } return s; }
   function shadowCard(ctx, x, y, w, h, r, fill, stroke, lw) { ctx.save(); ctx.shadowColor = 'rgba(3,4,94,0.28)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6; rr(ctx, x, y, w, h, r); ctx.fillStyle = fill; ctx.fill(); ctx.restore(); if (stroke) { rr(ctx, x, y, w, h, r); ctx.lineWidth = lw || 4; ctx.strokeStyle = stroke; ctx.stroke(); } }
   function texFrom(canvas, o) { const t = new THREE.CanvasTexture(canvas); if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (o && o.repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(o.repeat[0], o.repeat[1]); } return t; }
   function useTexture(el, tex, toneMapped) { el.addEventListener('loaded', () => { const m = el.getObject3D('mesh'); if (!m) return; m.material.map = tex; if (toneMapped === false) m.material.toneMapped = false; m.material.needsUpdate = true; }); return el; }
-  function canvasPlane(parent, x, y, z, w, h, canvas, o) { o = o || {}; const e = mk('a-plane', { position: P(x, y, z), width: w, height: h, rotation: o.rotation || '0 0 0', material: 'shader: flat; transparent: true; side: ' + (o.side || 'front') }); useTexture(e, texFrom(canvas), false); return add(parent, e); }
+  function canvasPlane(parent, x, y, z, w, h, canvas, o) { o = o || {}; const e = mk('a-plane', { position: P(x, y, z), width: w, height: h, rotation: o.rotation || '0 0 0', material: 'shader: flat; transparent: true; side: front' }); useTexture(e, texFrom(canvas), false); return add(parent, e); }
 
   const REG = [];
   const setCursor = (c) => { if (scene.canvas) scene.canvas.style.cursor = c; };
@@ -346,13 +263,13 @@ button:focus-visible,
     const ppm = o.ppm || 480, c = cv(Math.round(o.w * ppm), Math.round(o.h * ppm)), ctx = c.getContext('2d');
     const el = mk('a-plane', { width: o.w, height: o.h, position: P(o.x || 0, o.y || 0, o.z || 0), rotation: o.rotation || '0 0 0', material: 'shader: flat; transparent: true; side: front' });
     const st = Object.assign({ hover: false }, o.state || {}); let tex = null; el.state = st;
-    el.redraw = (extra) => { if (extra) Object.assign(st, extra); c.width = c.width; o.draw(ctx, c.width, c.height, st); if (tex) tex.needsUpdate = true; };
+    el.redraw = (extra) => { if (extra) Object.assign(st, extra); ctx.clearRect(0, 0, c.width, c.height); o.draw(ctx, c.width, c.height, st); if (tex) tex.needsUpdate = true; };
     el.addEventListener('loaded', () => { const m = el.getObject3D('mesh'); tex = texFrom(c); m.material.map = tex; m.material.toneMapped = false; m.material.needsUpdate = true; });
     if (o.onClick) {
       el.classList.add('clickable'); el.opLabel = o.label || ''; REG.push(el); const hs = o.hoverScale || 1.025;
-      el.addEventListener('mouseenter', () => { if (!live() || st.locked) return; st.hover = true; setCursor('pointer'); el.object3D.scale.set(hs, hs, 1); el.redraw(); });
+      el.addEventListener('mouseenter', () => { if (!live()) return; st.hover = true; setCursor('pointer'); el.object3D.scale.set(hs, hs, 1); el.redraw(); });
       el.addEventListener('mouseleave', () => { st.hover = false; setCursor(''); el.object3D.scale.set(1, 1, 1); el.redraw(); });
-      el.addEventListener('click', () => { if (!live() || st.locked) return; sfx.click(); o.onClick(el); });
+      el.addEventListener('click', () => { if (!live()) return; sfx.click(); o.onClick(el); });
     }
     el.redraw(); add(parent, el); return el;
   }
@@ -367,7 +284,7 @@ button:focus-visible,
   function chartCanvas() { const c = cv(480, 300), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 480, 300); x.strokeStyle = '#d6e6f5'; x.lineWidth = 2; x.strokeRect(1, 1, 478, 298);
     [[50, 150, C.sea], [120, 110, C.ocean], [190, 190, C.sea], [260, 80, C.ocean], [330, 130, C.gold]].forEach(([bx, bh, col]) => { x.fillStyle = col; x.fillRect(bx + 20, 270 - bh, 56, bh); }); x.strokeStyle = C.deep; x.lineWidth = 4; x.beginPath(); x.moveTo(30, 270); x.lineTo(450, 270); x.moveTo(30, 270); x.lineTo(30, 40); x.stroke();
     x.fillStyle = C.deep; setFont(x, 26, 800); x.textAlign = 'left'; x.fillText('Quarterly revenue', 44, 34); return c; }
-  function clockCanvas() { const c = cv(200, 200), x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath(); x.arc(100, 100, 94, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = C.deep; x.stroke(); x.strokeStyle = C.deep; x.lineCap = 'round'; x.lineWidth = 8; x.beginPath(); x.moveTo(100, 100); x.lineTo(100, 42); x.stroke(); x.beginPath(); x.moveTo(100, 100); x.lineTo(140, 118); x.stroke(); x.fillStyle = C.gold; x.beginPath(); x.arc(100, 100, 9, 0, 7); x.fill(); return c; }
+  function clockCanvas() { const c = cv(200, 200), x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath(); x.arc(100, 100, 94, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = C.deep; x.stroke(); x.lineCap = 'round'; x.lineWidth = 8; x.beginPath(); x.moveTo(100, 100); x.lineTo(100, 42); x.stroke(); x.beginPath(); x.moveTo(100, 100); x.lineTo(140, 118); x.stroke(); x.fillStyle = C.gold; x.beginPath(); x.arc(100, 100, 9, 0, 7); x.fill(); return c; }
 
   /* ═══════════ The room ═══════════ */
   function buildRoom() {
@@ -375,79 +292,46 @@ button:focus-visible,
     add(world, mk('a-plane', { position: '0 3.2 0', rotation: '90 0 0', width: 9, height: 9, material: 'color: #FFFFFF; roughness: 1; side: double' }));
     const wall = (x, y, z, ry, w, color) => add(world, mk('a-plane', { position: P(x, y, z), rotation: `0 ${ry} 0`, width: w, height: 3.2, material: `color: ${color}; roughness: 0.95; side: double` }));
     wall(0, 1.6, -4.0, 0, 9, '#FFFFFF'); wall(0, 1.6, 4.5, 180, 9, '#FFFFFF'); wall(-4.5, 1.6, 0, 90, 9, '#BFEAF5'); wall(4.5, 1.6, 0, -90, 9, '#FFFFFF');
-    // glass skyline wall
     canvasPlane(world, 0, 1.75, -3.97, 5.6, 2.2, skylineCanvas()); box(world, 0, 0.5, -3.95, 5.8, 0.12, 0.08, C.deep); box(world, 0, 2.95, -3.95, 5.8, 0.12, 0.08, C.deep);
     canvasPlane(world, -3.2, 2.4, -3.95, 1.5, 0.4, signCanvas(450, 120, C.deep, C.gold, 'NOVA ANALYTICS'));
-    // side walls: accent stripe, chart frame, clock
     box(world, -4.46, 0.07, 0, 0.05, 0.14, 9, C.deep); box(world, 4.46, 0.07, 0, 0.05, 0.14, 9, C.deep); box(world, 0, 0.07, -3.96, 9, 0.14, 0.05, C.deep);
     canvasPlane(world, 4.44, 1.8, -1.2, 1.3, 0.8, chartCanvas(), { rotation: '0 -90 0' }); box(world, 4.465, 1.8, -1.2, 0.03, 0.9, 1.4, C.gold);
     canvasPlane(world, -4.44, 2.2, -1.4, 0.5, 0.5, clockCanvas(), { rotation: '0 90 0' });
     canvasPlane(world, -4.44, 1.6, 1.0, 1.3, 0.75, signCanvas(520, 300, '#FFFFFF', C.ocean, 'GROW WITH DATA', 'Learn. Analyse. Deliver.'), { rotation: '0 90 0' });
-    // ceiling lights
     [-2, 0, 2].forEach((x) => [-1.5, 1.5].forEach((z) => add(world, mk('a-plane', { position: P(x, 3.19, z), rotation: '90 0 0', width: 1.4, height: 0.5, material: 'shader: flat; color: #FFFFFF' }))));
-    // rug
     add(world, mk('a-circle', { position: '0 0.012 0.1', rotation: '-90 0 0', radius: 2.2, material: 'color: #00B4D8; roughness: 1' })); add(world, mk('a-ring', { position: '0 0.014 0.1', rotation: '-90 0 0', 'radius-inner': 1.95, 'radius-outer': 2.1, material: 'color: #F4B942; roughness: 1' }));
-    // plants
     [[-3.8, -3.4], [3.8, -3.4], [3.9, 3.7]].forEach(([x, z]) => { cyl(world, x, 0.25, z, 0.25, 0.5, C.gold); [[0, .75, 0, .3], [.15, 1.0, .05, .22], [-.14, .95, -.06, .22]].forEach(([a, b, c, r]) => ball(world, x + a, b, z + c, r, '#3FB27F')); blob(world, x, z, 0.4, 0.4); });
-    // table
     box(world, 0, 0.72, 0, 2.7, 0.07, 1.25, C.walnut); box(world, 0, 0.76, 0, 2.74, 0.015, 1.29, C.gold); [[-1.2, -0.5], [1.2, -0.5], [-1.2, 0.5], [1.2, 0.5]].forEach(([x, z]) => box(world, x, 0.36, z, 0.08, 0.72, 0.08, C.deep)); blob(world, 0, 0, 1.6, 0.9);
-    // items on the table: laptop, notebook, CV, jug and glasses
     box(world, -0.55, 0.78, -0.35, 0.42, 0.02, 0.3, '#2b3550'); const lid = box(world, -0.55, 0.93, -0.5, 0.42, 0.28, 0.02, '#2b3550'); lid.setAttribute('rotation', '-12 0 0'); canvasPlane(world, -0.55, 0.93, -0.489, 0.38, 0.24, chartCanvas(), { rotation: '-12 0 0' });
     box(world, 0.5, 0.775, -0.3, 0.3, 0.015, 0.22, '#FFFFFF'); box(world, 0.5, 0.79, -0.3, 0.3, 0.012, 0.22, C.gold, { rotation: '0 8 0' });
     box(world, 0.15, 0.775, 0.35, 0.26, 0.01, 0.34, '#FFFFFF', { rotation: '0 -6 0' }); cyl(world, 0.95, 0.89, 0.1, 0.07, 0.24, C.sea, { material: 'color: #00B4D8; opacity: 0.55; transparent: true; roughness: 0.2' });
     [1.15, 0.8].forEach((x, i) => cyl(world, -x * 0.9 - 0.2 + i * 0.1, 0.83, 0.3, 0.04, 0.1, C.sea, { material: 'color: #CAF0F8; opacity: 0.6; transparent: true; roughness: 0.2' }));
-    // chairs: the candidate's (behind you) and the interviewer's
     const chair = (x, z, ry, col) => { const g = add(world, mk('a-entity', { position: P(x, 0, z), rotation: `0 ${ry} 0` })); box(g, 0, 0.48, 0, 0.52, 0.08, 0.52, col); box(g, 0, 0.82, -0.25, 0.52, 0.62, 0.07, col); cyl(g, 0, 0.26, 0, 0.04, 0.46, C.deep); cyl(g, 0, 0.04, 0, 0.3, 0.04, C.deep); };
     chair(0, 2.95, 180, C.ocean); chair(-1.4, -1.2, 0, C.sea); chair(1.4, -1.2, 0, C.sea); chair(-1.3, 1.5, 180, C.sea); chair(1.3, 1.5, 180, C.sea);
   }
 
-  /* ═══════════ The interviewer ═══════════ */
-let head = null;
-let faceEl = null;
-let faceCtx = null;
-let faceTex = null;
-let faceState = 'neutral';
-
-let talkTimer = null;
-let blinkTimer = null;
-let speechTimeout = null;
-let blinkTimeout = null;
-let speechGeneration = 0;
-  function stopTalking() {
-  speechGeneration++;
-
-  clearInterval(talkTimer);
-  clearTimeout(speechTimeout);
-
-  talkTimer = null;
-  speechTimeout = null;
-
-  try {
-    if ('speechSynthesis' in window) {
-      speechSynthesis.cancel();
+  /* ═══════════ The interviewer (face, voice, lip movement) ═══════════ */
+  let head = null, faceEl = null, faceCtx = null, faceTex = null, faceState = 'neutral';
+  let talkTimer = null, blinkTimer = null, speechTimeout = null, speechGen = 0;
+  const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+  let voice = null;
+  function pickVoice() {
+    if (!synth) return; const vs = synth.getVoices() || []; voice = null;
+    for (const lang of ['en-za', 'en-gb', 'en-us', 'en']) {
+      const m = vs.filter((v) => v.lang && v.lang.replace('_', '-').toLowerCase().startsWith(lang));
+      if (m.length) { voice = m.find((v) => /female|zira|hazel|susan|samantha|aria|jenny|libby|sonia|natasha|karen|tessa|moira|serena/i.test(v.name)) || m[0]; break; }
     }
-  } catch (e) {
-    // Speech is optional.
   }
+  if (synth) { pickVoice(); if ('onvoiceschanged' in synth) synth.onvoiceschanged = pickVoice; }
 
-  if (faceCtx) {
-    drawFace(faceState);
+  function stopTalking() {
+    speechGen++; clearInterval(talkTimer); clearTimeout(speechTimeout); talkTimer = null; speechTimeout = null;
+    try { if (synth) synth.cancel(); } catch (e) { /* optional */ }
+    if (faceCtx) drawFace(faceState);
   }
-}
-
-function stopFacialAnimations() {
-  clearInterval(blinkTimer);
-  clearTimeout(blinkTimeout);
-  clearInterval(talkTimer);
-  clearTimeout(speechTimeout);
-
-  blinkTimer = null;
-  blinkTimeout = null;
-  talkTimer = null;
-  speechTimeout = null;
-}
+  function stopFacialAnimations() { clearTimeout(blinkTimer); clearInterval(talkTimer); clearTimeout(speechTimeout); blinkTimer = null; talkTimer = null; speechTimeout = null; }
   function drawFace(expr) {
-    const x = faceCtx; x.clearRect(0, 0, 256, 256); x.lineCap = 'round'; x.lineJoin = 'round';
+    const x = faceCtx; if (!x) return; x.clearRect(0, 0, 256, 256); x.lineCap = 'round'; x.lineJoin = 'round';
     const blink = expr === 'blink', mood = blink ? faceState : expr;
     const eye = (cx) => { if (blink) { x.strokeStyle = '#2b1a10'; x.lineWidth = 7; x.beginPath(); x.moveTo(cx - 18, 108); x.lineTo(cx + 18, 108); x.stroke(); return; } x.fillStyle = '#fff'; x.beginPath(); x.ellipse(cx, 108, 20, mood === 'smile' ? 16 : 20, 0, 0, 7); x.fill(); x.fillStyle = '#2b1a10'; x.beginPath(); x.arc(cx + 2, 110, 10, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(cx + 6, 105, 3.5, 0, 7); x.fill(); };
     eye(84); eye(172); x.strokeStyle = '#1d120b'; x.lineWidth = 9;
@@ -461,107 +345,58 @@ function stopFacialAnimations() {
     else { x.beginPath(); x.moveTo(98, 186); x.quadraticCurveTo(128, 194, 158, 186); x.stroke(); }
     if (faceTex) faceTex.needsUpdate = true;
   }
-  function setFace(expr) { faceState = expr; drawFace(expr); }
+  function setFace(expr) { faceState = expr; if (!talkTimer) drawFace(expr); }
+  function scheduleBlink() {
+    clearTimeout(blinkTimer);
+    blinkTimer = setTimeout(() => {
+      if (faceCtx && !talkTimer) { drawFace('blink'); setTimeout(() => { if (faceCtx && !talkTimer) drawFace(faceState); }, 130); }
+      scheduleBlink();
+    }, 2800 + Math.random() * 2500);
+  }
   function buildInterviewer() {
     const g = add(world, mk('a-entity', { position: P(0, 0, -1.25) }));
     box(g, 0, 0.5, 0.05, 0.4, 0.12, 0.34, '#1a2742'); box(g, -0.1, 0.25, 0.12, 0.12, 0.5, 0.12, '#1a2742'); box(g, 0.1, 0.25, 0.12, 0.12, 0.5, 0.12, '#1a2742');
-    box(g, 0, 1.0, 0, 0.5, 0.62, 0.26, C.ocean); box(g, 0, 1.12, 0.135, 0.18, 0.3, 0.01, '#FFFFFF'); box(g, 0.0, 1.0, 0.135, 0.03, 0.4, 0.012, C.gold, { rotation: '0 0 0' });
+    box(g, 0, 1.0, 0, 0.5, 0.62, 0.26, C.ocean); box(g, 0, 1.12, 0.135, 0.18, 0.3, 0.01, '#FFFFFF'); box(g, 0.0, 1.0, 0.135, 0.03, 0.4, 0.012, C.gold);
     box(g, -0.3, 0.98, 0.1, 0.1, 0.46, 0.12, C.ocean); box(g, 0.3, 0.98, 0.1, 0.1, 0.46, 0.12, C.ocean); box(g, -0.28, 0.78, 0.4, 0.1, 0.1, 0.5, C.ocean); box(g, 0.28, 0.78, 0.4, 0.1, 0.1, 0.5, C.ocean);
     ball(g, -0.28, 0.77, 0.66, 0.06, C.skin); ball(g, 0.28, 0.77, 0.66, 0.06, C.skin); cyl(g, 0, 1.36, 0, 0.06, 0.1, C.skin);
     head = add(g, mk('a-entity', { position: '0 1.52 0' }));
     ball(head, 0, 0, 0, 0.16, C.skin, { scale: '0.92 1.04 0.95' }); ball(head, 0, 0.05, -0.04, 0.17, '#1a0f0a', { scale: '1 0.92 1' }); ball(head, 0, 0.2, -0.1, 0.09, '#1a0f0a'); ball(head, -0.15, -0.01, 0, 0.035, C.skin); ball(head, 0.15, -0.01, 0, 0.035, C.skin);
-    const fc = cv(256, 256); faceCtx = fc.getContext('2d'); faceTex = texFrom(fc); drawFace('neutral');
-    faceEl = mk('a-plane', { position: '0 -0.005 0.157', width: 0.27, height: 0.27, material: 'shader: flat; transparent: true' }); faceEl.addEventListener('loaded', () => { const m = faceEl.getObject3D('mesh'); m.material.map = faceTex; m.material.toneMapped = false; m.material.needsUpdate = true; }); add(head, faceEl);
+    const fc = cv(256, 256); faceCtx = fc.getContext('2d'); faceTex = texFrom(fc); faceState = 'neutral'; drawFace('neutral');
+    faceEl = mk('a-plane', { position: '0 -0.005 0.157', width: 0.27, height: 0.27, material: 'shader: flat; transparent: true' });
+    faceEl.addEventListener('loaded', () => { const m = faceEl.getObject3D('mesh'); m.material.map = faceTex; m.material.toneMapped = false; m.material.needsUpdate = true; }); add(head, faceEl);
     head.setAttribute('animation__idle', 'property: rotation; from: 0 -3 0; to: 0 3 0; dir: alternate; loop: true; dur: 3600; easing: easeInOutSine');
-    blob(world, 0, -1.25, 0.5, 0.4);
-    clearInterval(blinkTimer);
-clearTimeout(blinkTimeout);
-
-function blink() {
-  if (!faceCtx || !live()) return;
-
-  drawFace('blink');
-
-  blinkTimeout = setTimeout(() => {
-    if (faceCtx) drawFace(faceState);
-
-    blinkTimer = setTimeout(blink, 3000 + Math.random() * 2500);
-  }, 130);
-}
-
-blinkTimer = setTimeout(blink, 2500);
+    blob(world, 0, -1.25, 0.5, 0.4); scheduleBlink();
   }
-  function nod() { head.removeAttribute('animation__react'); head.setAttribute('animation__react', 'property: rotation; from: 0 0 0; to: 13 0 0; dir: alternate; dur: 260; loop: 4; easing: easeInOutSine'); }
-  function shake() { head.removeAttribute('animation__react'); head.setAttribute('animation__react', 'property: rotation; from: 0 -9 0; to: 0 9 0; dir: alternate; dur: 230; loop: 4; easing: easeInOutSine'); }
-  function speak(text) {
-  stopTalking();
+  function nod() { if (!head) return; head.removeAttribute('animation__react'); head.setAttribute('animation__react', 'property: rotation; from: 0 0 0; to: 13 0 0; dir: alternate; dur: 260; loop: 4; easing: easeInOutSine'); }
+  function shake() { if (!head) return; head.removeAttribute('animation__react'); head.setAttribute('animation__react', 'property: rotation; from: 0 -9 0; to: 0 9 0; dir: alternate; dur: 230; loop: 4; easing: easeInOutSine'); }
 
-  const currentGeneration = speechGeneration;
-  let n = 0;
-
-  const duration = Math.min(
-    6500,
-    900 + text.length * 52
-  );
-
-  talkTimer = setInterval(() => {
-    if (currentGeneration !== speechGeneration) return;
-
-    drawFace(
-      n++ % 2 ? 'talkA' : 'talkB'
-    );
-  }, 150);
-
-  speechTimeout = setTimeout(() => {
-    if (currentGeneration !== speechGeneration) return;
-
-    clearInterval(talkTimer);
-    talkTimer = null;
-
-    drawFace(faceState);
-  }, duration);
-
-  if (S.voice && 'speechSynthesis' in window) {
-    try {
-      const utterance = new SpeechSynthesisUtterance(text);
-
-      utterance.lang = 'en-GB';
-      utterance.rate = 0.98;
-      utterance.pitch = 1.05;
-
-      utterance.onend = () => {
-        if (currentGeneration !== speechGeneration) return;
-
-        clearInterval(talkTimer);
-        clearTimeout(speechTimeout);
-
-        talkTimer = null;
-        speechTimeout = null;
-
-        drawFace(faceState);
-      };
-
-      utterance.onerror = () => {
-        if (currentGeneration !== speechGeneration) return;
-
-        clearInterval(talkTimer);
-        clearTimeout(speechTimeout);
-
-        talkTimer = null;
-        speechTimeout = null;
-
-        drawFace(faceState);
-      };
-
-      speechSynthesis.speak(utterance);
-    } catch (e) {
-      // Visual interviewer animation remains available.
-    }
+  /* Speaks text sentence by sentence (avoids the browser's long-utterance cut-off), animates the mouth,
+     and calls done() when speech ends. Falls back to a timer when voice is off or unsupported. */
+  function speak(text, done) {
+    stopTalking(); const gen = speechGen; let finished = false, n = 0;
+    const voiced = S.voice && !!synth;
+    const est = voiced ? 1200 + text.length * 62 : Math.min(5000, 1200 + text.length * 20);
+    const end = () => { if (finished || gen !== speechGen) return; finished = true; clearInterval(talkTimer); clearTimeout(speechTimeout); talkTimer = null; speechTimeout = null; drawFace(faceState); if (done) done(); };
+    talkTimer = setInterval(() => { if (gen === speechGen) drawFace(n++ % 2 ? 'talkA' : 'talkB'); }, 150);
+    if (voiced) {
+      const parts = (text.match(/[^.!?]+[.!?]*/g) || [text]).map((s) => s.trim()).filter(Boolean);
+      setTimeout(() => {
+        if (gen !== speechGen) return;
+        try {
+          synth.resume();
+          parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = voice ? voice.lang : 'en-GB'; if (voice) u.voice = voice; u.rate = 0.97; u.pitch = 1.05; u.volume = 1; if (i === parts.length - 1) { u.onend = end; u.onerror = end; } synth.speak(u); });
+        } catch (e) { end(); }
+      }, 90);
+      speechTimeout = setTimeout(end, est * 1.6 + 6000);
+    } else speechTimeout = setTimeout(end, est);
   }
-}
+  function unlockAudio() {
+    try { if (synth) { synth.cancel(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } } catch (e) { /* optional */ }
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { /* optional */ }
+  }
 
-  /* ═══════════ Speech bubble, answer cards, flow ═══════════ */
-  let bubble = null, cardsGroup = null, nextBtn = null;
+  /* ═══════════ Speech bubble ═══════════ */
+  let bubble = null, cardsGroup = null, nextBtn = null, draftPanel = null, micPanel = null;
   const bubbleState = { mode: 'ask', text: '', note: '', quality: '' };
   function buildBubble() {
     bubble = makePanel(world, { w: 3.2, h: 1.0, x: 0, y: 2.2, z: -0.5, ppm: 400, state: bubbleState, draw: (ctx, W, H, s) => {
@@ -569,211 +404,87 @@ blinkTimer = setTimeout(blink, 2500);
       shadowCard(ctx, 14, 10, W - 28, H - 40, 28, C.paper, col, 6); ctx.save(); rr(ctx, 14, 10, W - 28, H - 40, 28); ctx.clip(); ctx.fillStyle = col; ctx.fillRect(0, 0, W, 54); ctx.restore();
       ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; setFont(ctx, 26, 800); ctx.fillStyle = note ? C.deep : '#fff'; ctx.fillText(note ? 'COACH\'S NOTE' : 'MS MOKOENA, HEAD OF ANALYTICS', 38, 33);
       if (note && s.quality) { const t = s.quality.toUpperCase(), col2 = s.quality === 'strong' ? C.green : s.quality === 'okay' ? '#E09A1A' : C.coral; setFont(ctx, 24, 800); const w = ctx.measureText(t).width + 36; rr(ctx, W - 46 - w, 12, w, 40, 20); ctx.fillStyle = '#fff'; ctx.fill(); ctx.fillStyle = col2; ctx.textAlign = 'center'; ctx.fillText(t, W - 46 - w / 2, 33); }
-      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = C.ink; fit(ctx, 'x', 10, 40, 700); setFont(ctx, 44, 700); wrap(ctx, note ? s.note : s.text, 38, 126, W - 80, 52);
+      const txt = note ? s.note : s.text, fs = txt.length > 230 ? 30 : txt.length > 160 ? 36 : 44;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = C.ink; setFont(ctx, fs, 700); wrap(ctx, txt, 38, 82 + fs, W - 80, Math.round(fs * 1.2));
     } });
   }
-  const say = (text) => { bubble.redraw({ mode: 'ask', text, note: '', quality: '' }); setFace('smile'); speak(text); later(() => setFace('neutral'), 1100); };
+  function say(text, done) { bubble.redraw({ mode: 'ask', text, note: '', quality: '' }); setFace('smile'); speak(text, done); later(() => setFace('neutral'), 1100); }
 
-function showQuestion(i) {
-  S.qi = i;
-  S.phase = 'ask';
+  /* ═══════════ Answer box (typing and dictation) ═══════════ */
+  const ta = $('ab-text'), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, listening = false, baseText = '';
+  const wordCount = () => (ta.value.match(/\S+/g) || []).length;
+  function updateStar() { const q = QUESTIONS[S.qi]; if (!q || !q.star) return; const t = ta.value; $('ab-star').innerHTML = q.star.map((s) => { const on = s[2](t); return `<span class="${on ? 'on' : ''}">${on ? '&#10004;' : '&#9675;'} ${s[1]}</span>`; }).join(''); }
+  function updateDraft() { $('ab-count').textContent = wordCount() + ' words'; updateStar(); if (draftPanel) draftPanel.redraw(); }
+  function setDraft(v) { ta.value = v; updateDraft(); }
+  ta.addEventListener('input', updateDraft);
+  ta.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); submit(); } });
+  function setListenUI() { $('ab-mic').innerHTML = listening ? '&#9209; Stop dictation' : '&#127908; Dictate'; $('ab-status').textContent = listening ? 'Listening...' : ''; if (micPanel) micPanel.redraw(); }
+  function stopDictation() { try { if (rec) { rec.onend = null; rec.stop(); } } catch (e) { /* ok */ } rec = null; listening = false; setListenUI(); }
+  function toggleDictation() {
+    if (!SR) { toast('Dictation is not supported in this browser. Please type your answer.', 4500); return; }
+    if (listening) { stopDictation(); return; }
+    stopTalking(); baseText = ta.value.trim() ? ta.value.trim() + ' ' : '';
+    try {
+      rec = new SR(); rec.lang = 'en-ZA'; rec.interimResults = true; rec.continuous = true;
+      rec.onstart = () => { listening = true; setListenUI(); };
+      rec.onresult = (e) => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; setDraft(baseText + t.trim()); };
+      rec.onerror = (e) => { toast(e.error === 'not-allowed' ? 'Microphone permission was blocked. You can still type your answer.' : 'Dictation stopped. You can type instead.', 4500); };
+      rec.onend = () => { listening = false; rec = null; setListenUI(); };
+      rec.start();
+    } catch (e) { toast('Could not start dictation. Please type your answer.', 4000); stopDictation(); }
+  }
+  function openAnswerBox(q) {
+    $('ab-q').textContent = `Question ${S.qi + 1}: ${q.short}`; $('ab-hint').textContent = q.hint;
+    $('ab-star').classList.toggle('hidden', !q.star); $('ab-mic').classList.toggle('hidden', !SR);
+    ta.value = ''; updateDraft(); setListenUI(); $('answer-box').classList.remove('hidden');
+    if (!window.matchMedia('(pointer: coarse)').matches && !scene.is('vr-mode')) setTimeout(() => ta.focus(), 50);
+  }
+  function hideAnswerBox() { stopDictation(); $('answer-box').classList.add('hidden'); }
+  function hideFeedback() { $('fb-box').classList.add('hidden'); $('fb-box').innerHTML = ''; }
 
-  const q = QUESTIONS[i];
-
-  updateHud();
-  removeEl(nextBtn);
-  nextBtn = null;
-  clearCards();
-
-  say(q.ask);
-
-  const opts = shuffle(q.options);
-
-  cardsGroup = add(
-    world,
-    mk('a-entity', { position: '0 0.8 0.9' })
-  );
-
-  opts.forEach((o, k) => {
-    makePanel(cardsGroup, {
-      w: 2.1,
-      h: 0.55,
-      y: 0.55 - k * 0.58,
-      z: 0.0,
-      ppm: 440,
-      label: `ANS Q${i + 1} ${o.q}`,
-      state: {
-        opt: o,
-        picked: false,
-        dim: false
-      },
-      onClick: (el) => pick(o, el),
-
-      draw: (ctx, W, H, s) => {
-        const col = [C.ocean, C.sea, '#6A5ACD'][k % 3];
-
-        shadowCard(
-          ctx,
-          10,
-          8,
-          W - 20,
-          H - 20,
-          24,
-          s.picked ? '#F4FFF9' : s.hover ? '#EAF8FD' : C.paper,
-          s.picked ? C.green : s.hover ? col : '#cfe3f3',
-          s.picked || s.hover ? 6 : 3
-        );
-
-        ctx.beginPath();
-        ctx.arc(50, H / 2, 21, 0, 7);
-        ctx.fillStyle = s.picked ? C.green : col;
-        ctx.fill();
-
-        setFont(ctx, 24, 800);
-        ctx.fillStyle = '#fff';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(String.fromCharCode(65 + k), 50, H / 2);
-
-        ctx.textAlign = 'left';
-        ctx.fillStyle = C.ink;
-        setFont(ctx, 23, 600);
-
-        wrap(
-          ctx,
-          s.opt.text,
-          90,
-          H / 2 - 15,
-          W - 112,
-          27
-        );
-      }
-    });
-  });
-}
-
-  
-  function clearCards() { if (cardsGroup) { cardsGroup.querySelectorAll('a-plane').forEach((e) => { const i = REG.indexOf(e); if (i > -1) REG.splice(i, 1); }); removeEl(cardsGroup); cardsGroup = null; } }
-
-function pick(o, el) {
-  if (S.phase !== 'ask' || S.ended) return;
-
-  // Prevent multiple answers for one question.
-  S.phase = 'noted';
-
-  const i = S.qi;
-  const q = QUESTIONS[i];
-
-  S.answers.push({
-    i,
-    q: o.q,
-    pts: o.pts,
-    dims: q.dims
-  });
-
-
-  // Lock the 3D answer cards.
-  if (cardsGroup) {
-    cardsGroup.querySelectorAll('a-plane').forEach((p) => {
-      if (p === el) {
-        p.redraw({
-          picked: true,
-          dim: false,
-          locked: true
-        });
-
-        p.state.locked = true;
-        p.object3D.scale.set(1, 1, 1);
-      } else {
-        removeEl(p);
-      }
-    });
+  /* VR answer panels: draft text, Speak and Send buttons (no keyboard in VR) */
+  function clearCards() { if (cardsGroup) { cardsGroup.querySelectorAll('a-plane').forEach((e) => { const i = REG.indexOf(e); if (i > -1) REG.splice(i, 1); }); removeEl(cardsGroup); cardsGroup = null; } draftPanel = null; micPanel = null; }
+  function btnDraw(label, bg, hov) { return (ctx, W, H, s) => { shadowCard(ctx, 6, 5, W - 12, H - 12, 18, s.hover ? hov : bg, null); ctx.fillStyle = C.deep; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; setFont(ctx, 30, 800); ctx.fillText(typeof label === 'function' ? label() : label, W / 2, H / 2); }; }
+  function buildVrAnswer() {
+    if (cardsGroup || S.phase !== 'ask' || S.ended) return;
+    cardsGroup = add(world, mk('a-entity', { position: '0 0.8 0.9' }));
+    draftPanel = makePanel(cardsGroup, { w: 2.1, h: 0.62, y: 0.52, ppm: 440, draw: (ctx, W, H) => {
+      shadowCard(ctx, 10, 8, W - 20, H - 20, 24, C.paper, C.ocean, 4); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; setFont(ctx, 22, 800); ctx.fillStyle = C.ocean; ctx.fillText('YOUR ANSWER', 34, 42);
+      const d = ta.value.trim(), shown = d.length > 230 ? '...' + d.slice(-230) : d; ctx.fillStyle = d ? C.ink : '#7b8fa6'; setFont(ctx, 24, 600); wrap(ctx, shown || 'Press Speak and say your answer out loud...', 34, 78, W - 70, 29); } });
+    micPanel = makePanel(cardsGroup, { w: 1.0, h: 0.2, x: -0.55, y: 0.06, z: 0.01, ppm: 440, label: 'SPEAK', onClick: () => toggleDictation(), draw: btnDraw(() => (listening ? 'Stop' : 'Speak'), '#CAF0F8', '#9fe3f3') });
+    makePanel(cardsGroup, { w: 1.0, h: 0.2, x: 0.55, y: 0.06, z: 0.01, ppm: 440, label: 'SEND', onClick: () => submit(), draw: btnDraw('Send answer', C.gold, '#FFD479') });
+    if (!SR) toast('Voice answers are not available in this browser. Exit VR to type your answer.', 6000);
   }
 
-  bubble.redraw({
-    mode: 'note',
-    note: o.note,
-    quality: o.q
-  });
-
-  if (o.q === 'strong') {
-    setFace('smile');
-    nod();
-    sfx.chime();
-  } else if (o.q === 'okay') {
-    setFace('neutral');
-    nod();
-    sfx.soft();
-  } else {
-    setFace('concern');
-    shake();
-    sfx.low();
+  /* ═══════════ Interview flow ═══════════ */
+  function showQuestion(i) {
+    S.qi = i; S.phase = 'ask'; updateHud(); removeEl(nextBtn); nextBtn = null; clearCards(); hideFeedback();
+    const q = QUESTIONS[i]; say(q.ask); openAnswerBox(q); if (scene.is('vr-mode')) buildVrAnswer();
   }
-
-  stopTalking();
-
-  later(() => {
-    setFace('neutral');
-  }, 2600);
-
-  const last = i === QUESTIONS.length - 1;
-
-  nextBtn = makePanel(world, {
-    w: 1.3,
-    h: 0.28,
-    x: 0,
-    y: 0.75,
-    z: 0.9,
-    ppm: 440,
-    label: 'NEXT',
-
-    onClick: () => {
-      removeEl(nextBtn);
-      nextBtn = null;
-      clearCards();
-
-      if (last) {
-        finish();
-      } else {
-        showQuestion(i + 1);
-      }
-    },
-
-    draw: (ctx, W, H, s) => {
-      shadowCard(
-        ctx,
-        8,
-        6,
-        W - 16,
-        H - 16,
-        22,
-        s.hover ? '#FFD479' : C.gold,
-        null
-      );
-
-      ctx.fillStyle = C.deep;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      setFont(ctx, 32, 800);
-
-      ctx.fillText(
-        last ? 'See my results' : 'Next question',
-        W / 2,
-        H / 2 - 2
-      );
-    }
-  });
-
-  updateHud();
-
-  toast(
-    last
-      ? 'You have completed all six questions. View your practice report.'
-      : 'Review your coaching note, then continue when you are ready.',
-    4500
-  );
-}
+  function submit() {
+    if (S.phase !== 'ask' || S.ended) return;
+    if (wordCount() < 6) { toast('Please write a little more (at least a sentence) so I can coach you.', 3500); return; }
+    const i = S.qi, q = QUESTIONS[i], text = ta.value.trim(), e = evaluate(q, text); S.phase = 'noted';
+    S.answers.push({ i, q: e.quality, pts: e.pts, dims: q.dims, text, ok: e.ok, no: e.no });
+    hideAnswerBox(); clearCards();
+    const lead = { strong: 'Strong answer.', okay: 'A decent start.', weak: 'This needs more work.' }[e.quality];
+    bubble.redraw({ mode: 'note', note: `${lead} ${e.ok[0] || ''}${e.no[0] ? ' Next time: ' + e.no[0] : ''}`, quality: e.quality });
+    if (e.quality === 'strong') { setFace('smile'); nod(); sfx.chime(); } else if (e.quality === 'okay') { setFace('neutral'); nod(); sfx.soft(); } else { setFace('concern'); shake(); sfx.low(); }
+    speak(`${lead} ${e.no[0] ? 'One thing to improve: ' + e.no[0] : 'Well done.'}`); later(() => setFace('neutral'), 2600);
+    const last = i === QUESTIONS.length - 1; showFeedback(e, last);
+    nextBtn = makePanel(world, { w: 1.3, h: 0.28, x: 0, y: 0.75, z: 0.9, ppm: 440, label: 'NEXT', onClick: advance, draw: (ctx, W, H, s) => { shadowCard(ctx, 8, 6, W - 16, H - 16, 22, s.hover ? '#FFD479' : C.gold, null); ctx.fillStyle = C.deep; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; setFont(ctx, 32, 800); ctx.fillText(last ? 'See my results' : 'Next question', W / 2, H / 2 - 2); } });
+    updateHud();
+  }
+  function showFeedback(e, last) {
+    const b = $('fb-box'), cap = e.quality.charAt(0).toUpperCase() + e.quality.slice(1);
+    b.innerHTML = `<b>Coach feedback: <span class="q-${e.quality}">${cap}</span></b><ul>${e.ok.slice(0, 3).map((x) => `<li class="g">&#10004; ${esc(x)}</li>`).join('')}${e.no.slice(0, 3).map((x) => `<li class="r">&#10140; ${esc(x)}</li>`).join('')}</ul><div style="text-align:right"><button class="btn gold" id="fb-next" type="button">${last ? 'See my results' : 'Next question'}</button></div>`;
+    b.classList.remove('hidden'); $('fb-next').onclick = advance;
+  }
+  function advance() {
+    if (S.phase !== 'noted' || S.ended) return; S.phase = 'next'; sfx.click(); removeEl(nextBtn); nextBtn = null; hideFeedback();
+    if (S.qi >= QUESTIONS.length - 1) finish(); else showQuestion(S.qi + 1);
+  }
 
   /* ═══════════ Results ═══════════ */
   function results() {
@@ -782,189 +493,89 @@ function pick(o, el) {
     S.answers.forEach((a) => a.dims.forEach((d) => { earned[d] += a.pts[d] || 0; }));
     const pct = {}; Object.keys(DIMS).forEach((d) => { pct[d] = Math.round(100 * earned[d] / max[d]); });
     const overall = Math.round(Object.values(pct).reduce((a, b) => a + b, 0) / 4);
-    const rec = overall >= 80
-      ? 'STRONG PRACTICE PERFORMANCE'
-      : overall >= 60
-        ? 'DEVELOPING PERFORMANCE'
-        : 'FURTHER PRACTICE RECOMMENDED';
+    const rec2 = overall >= 80 ? 'STRONG PRACTICE PERFORMANCE' : overall >= 60 ? 'DEVELOPING PERFORMANCE' : 'FURTHER PRACTICE RECOMMENDED';
     const sorted = Object.keys(pct).sort((a, b) => pct[b] - pct[a]);
-    return { pct, overall, rec, best: sorted[0], focus: sorted[sorted.length - 1] };
+    return { pct, overall, rec: rec2, best: sorted[0], focus: sorted[sorted.length - 1] };
+  }
+  function closingInterview() {
+    const message = 'Thank you for your time today. That concludes our practice interview. Please review your feedback and choose the areas you would like to improve.';
+    bubble.redraw({ mode: 'ask', text: message }); setFace('smile'); speak(message);
   }
   function finish() {
-    if (S.ended) return; S.phase = 'done'; S.ended = true; closingInterview(); const r = results(); S.result = r; try { speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ok */ }
+    if (S.ended) return; S.phase = 'done'; S.ended = true; hideAnswerBox(); hideFeedback(); clearCards(); const r = results(); S.result = r;
     $('o-bars').innerHTML = Object.keys(DIMS).map((d) => `<div class="bar"><span>${DIMS[d]}</span><div class="track"><div class="fill" data-w="${r.pct[d]}"></div></div><span class="pct">${r.pct[d]}%</span></div>`).join('');
     $('o-overall').textContent = r.overall + '%'; $('o-rec').textContent = r.rec;
-   $('o-tips').innerHTML = `
-  <b>Your strongest practice area:</b>
-  ${DIMS[r.best]}.<br><br>
-
-  <b>Your development priority:</b>
-  ${DIMS[r.focus]}.<br>
-
-  ${TIPS[r.focus]}<br><br>
-
-  <b>How to improve:</b>
-  Practise the question again using a real example from your
-  education, projects, volunteering or work experience.<br><br>
-
-  <b>Remember:</b>
-  This report reflects your selected responses in this practice
-  scenario. It is a learning guide, not a measure of your worth
-  or your potential.
-`;
-    $('o-qs').innerHTML = S.answers.map((a) => `<div><span>Q${a.i + 1}. ${QUESTIONS[a.i].short}</span><span class="${a.q === 'strong' ? 'strong' : a.q === 'okay' ? 'okay' : 'weak'}">${a.q === 'strong' ? 'Strong' : a.q === 'okay' ? 'Okay' : 'Weak'}</span></div>`).join('');
+    $('o-tips').innerHTML = `<b>Your strongest practice area:</b> ${DIMS[r.best]}.<br><br><b>Your development priority:</b> ${DIMS[r.focus]}.<br>${TIPS[r.focus]}<br><br><b>How to improve:</b> Practise again using a real example from your education, projects, volunteering or work. Open each question below to see your answer and what to improve.<br><br><b>Remember:</b> This report reflects your answers in one practice scenario, using a simple checklist. It is a learning guide, not a measure of your worth or potential.`;
+    $('o-qs').innerHTML = S.answers.map((a) => `<details><summary><span>Q${a.i + 1}. ${esc(QUESTIONS[a.i].short)}</span><span class="${a.q}">${a.q === 'strong' ? 'Strong' : a.q === 'okay' ? 'Okay' : 'Weak'}</span></summary><p class="ans">${esc(a.text)}</p>${a.no.slice(0, 2).map((x) => `<p class="imp">&#10140; ${esc(x)}</p>`).join('')}</details>`).join('');
     $('outro').classList.remove('hidden'); requestAnimationFrame(() => setTimeout(() => document.querySelectorAll('.fill').forEach((f) => { f.style.width = f.dataset.w + '%'; }), 80));
-    sfx.win(); setFace(r.overall >= 80 ? 'smile' : 'neutral'); updateHud(); if (scene.is('vr-mode')) showEnd3D(r);
+    sfx.win(); updateHud(); closingInterview(); if (scene.is('vr-mode')) showEnd3D(r);
+  }
+  function downloadReport() {
+    const r = S.result; if (!r) return;
+    const L = ['INTERVIEW READY XR - PRACTICE REPORT', 'Role: Junior Business Analyst, Nova Analytics (fictional)', 'Practice score: ' + r.overall + '% (' + r.rec + ')', ''].concat(Object.keys(DIMS).map((d) => DIMS[d] + ': ' + r.pct[d] + '%'), ['']);
+    S.answers.forEach((a) => { L.push('Q' + (a.i + 1) + '. ' + QUESTIONS[a.i].ask, 'Your answer: ' + a.text, 'Rating: ' + a.q); a.ok.forEach((x) => L.push('  + ' + x)); a.no.forEach((x) => L.push('  - ' + x)); L.push(''); });
+    const url = URL.createObjectURL(new Blob([L.join('\n')], { type: 'text/plain' })), el = document.createElement('a'); el.href = url; el.download = 'interview-practice-report.txt'; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
   function showEnd3D(r) {
     const g = add(world, mk('a-entity', { position: '0 1.5 0.2' }));
     makePanel(g, { w: 1.9, h: 1.3, ppm: 400, draw: (ctx, W, H) => { shadowCard(ctx, 12, 10, W - 24, H - 24, 26, C.paper, C.ocean, 6); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; setFont(ctx, 34, 800); ctx.fillStyle = C.deep; ctx.fillText('INTERVIEW PERFORMANCE', 40, 56);
-      Object.keys(DIMS).forEach((d, i) => { const y = 130 + i * 62; setFont(ctx, 25, 700); ctx.fillStyle = C.ink; ctx.fillText(DIMS[d], 40, y); rr(ctx, 290, y - 12, 330, 24, 12); ctx.fillStyle = '#E1EEF8'; ctx.fill(); rr(ctx, 290, y - 12, 330 * r.pct[d] / 100, 24, 12); ctx.fillStyle = C.ocean; ctx.fill(); ctx.textAlign = 'right'; ctx.fillStyle = C.ink; ctx.fillText(r.pct[d] + '%', W - 40, y); ctx.textAlign = 'left'; });
-      ctx.textAlign = 'center'; setFont(ctx, 52, 800); ctx.fillStyle = C.ocean; ctx.fillText(r.overall + '%  ' + r.rec, W / 2, H - 70); } });
-    makePanel(g, { w: 0.9, h: 0.2, y: -0.8, z: 0.02, ppm: 420, label: 'PRACTISE AGAIN', onClick: () => restart(), draw: (ctx, W, H, s) => { shadowCard(ctx, 6, 5, W - 12, H - 12, 18, C.gold, null); ctx.fillStyle = C.deep; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; setFont(ctx, 30, 800); ctx.fillText('PRACTISE AGAIN', W / 2, H / 2); } });
+      Object.keys(DIMS).forEach((d, i) => { const y = 130 + i * 62; setFont(ctx, 25, 700); ctx.fillStyle = C.ink; ctx.fillText(DIMS[d], 40, y); rr(ctx, 290, y - 12, 330, 24, 12); ctx.fillStyle = '#E1EEF8'; ctx.fill(); rr(ctx, 290, y - 12, Math.max(24, 330 * r.pct[d] / 100), 24, 12); ctx.fillStyle = C.ocean; ctx.fill(); ctx.textAlign = 'right'; ctx.fillStyle = C.ink; ctx.fillText(r.pct[d] + '%', W - 40, y); ctx.textAlign = 'left'; });
+      ctx.textAlign = 'center'; fit(ctx, r.overall + '%  ' + r.rec, W - 60, 48, 800); ctx.fillStyle = C.ocean; ctx.fillText(r.overall + '%  ' + r.rec, W / 2, H - 70); } });
+    makePanel(g, { w: 0.9, h: 0.2, y: -0.8, z: 0.02, ppm: 420, label: 'PRACTISE AGAIN', onClick: () => restart(), draw: btnDraw('PRACTISE AGAIN', C.gold, '#FFD479') });
   }
 
   /* ═══════════ HUD ═══════════ */
   function updateHud() {
     const n = QUESTIONS.length; $('h-q').textContent = S.qi < 0 ? 'Getting settled' : S.phase === 'done' ? 'Interview complete' : `Question ${S.qi + 1} of ${n}`;
     $('h-dots').innerHTML = QUESTIONS.map((q, i) => `<i class="${i < S.answers.length ? 'done' : i === S.qi && S.phase !== 'done' ? 'now' : ''}"></i>`).join('');
+    $('btn-skip').classList.toggle('hidden', S.phase !== 'greeting');
   }
   let toastTimer = null; function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.className = 'show'; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = ''; }, ms || 4000); }
 
   /* ═══════════ Walk-in (desktop only: in VR you are already seated) ═══════════ */
-  AFRAME.registerComponent('walk-in', { schema: { active: { default: false }, t: { default: 0 } },
+  AFRAME.registerComponent('walk-in', { schema: { active: { default: false } },
+    update(old) { if (this.data.active && !old.active) this.t = 0; },
     tick(time, dt) {
-      if (!this.data.active) return; const d = Math.min(dt, 100) / 1000; this.data.t += d; const k = Math.min(1, this.data.t / 3.2), e = 1 - Math.pow(1 - k, 3);
-      rig.object3D.position.z = START_Z + (SEAT_Z - START_Z) * e; if (k >= 1) { this.data.active = false; arrived(); }
+      if (!this.data.active) return; this.t = (this.t || 0) + Math.min(dt, 100) / 1000; const k = Math.min(1, this.t / 3.2), e = 1 - Math.pow(1 - k, 3);
+      rig.object3D.position.z = START_Z + (SEAT_Z - START_Z) * e; if (k >= 1) { this.el.setAttribute('walk-in', 'active', false); arrived(); }
     } });
   function arrived() { if (S.phase !== 'walk') return; S.phase = 'greet'; greet(); }
   function greet() {
-  S.phase = 'greeting';
-  updateHUD();
+    S.phase = 'greeting'; updateHud();
+    say('Hello, and welcome to Nova Analytics. I am Thandi Mokoena. Thank you for meeting with me today. I will ask you six questions. Please answer each one in your own words, using real examples from your own experience. I will give you feedback after every answer. Let us begin.', () => { if (S.phase === 'greeting') showQuestion(0); });
+  }
 
-  speak(
-    "Hello, and welcome to Nova Analytics. " +
-    "My name is Thandi Mokoena. " +
-    "I'll be conducting your interview today for the Junior Business Analyst position. " +
-    "Thank you for taking the time to meet with me. " +
-    "We'll go through six interview questions. " +
-    "For each question, choose the response that best represents how you would handle the situation. " +
-    "After each answer, I'll give you some feedback. " +
-    "Take your time, and let's get started.",
-    14000
-  );
-
-  later(() => {
-    if (S.phase !== 'greeting') return;
-
-    stopTalking();
-    showQuestion(0);
-  }, 15000);
-}
-function closingInterview() {
-  const message =
-    'Thank you for your time today. That concludes our practice interview. You can now review your feedback and identify the areas you would like to improve.';
-
-  bubble.redraw({
-    mode: 'ask',
-    text: message
-  });
-
-  setFace('smile');
-  speak(message);
-}
   /* ═══════════ Build / start / restart ═══════════ */
-function buildAll() {
-  stopFacialAnimations();
-
-  while (world.firstChild) {
-    world.removeChild(world.firstChild);
+  function buildAll() {
+    stopFacialAnimations(); while (world.firstChild) world.removeChild(world.firstChild);
+    REG.length = 0; cardsGroup = null; nextBtn = null; draftPanel = null; micPanel = null; head = null; faceEl = null; faceCtx = null; faceTex = null;
+    buildRoom(); buildInterviewer(); buildBubble(); bubble.redraw({ mode: 'ask', text: 'Please take a seat. We will begin in a moment.' });
   }
-
-  REG.length = 0;
-
-  cardsGroup = null;
-  nextBtn = null;
-  head = null;
-  faceEl = null;
-  faceCtx = null;
-  faceTex = null;
-
-  buildRoom();
-  buildInterviewer();
-  buildBubble();
-
-  bubble.redraw({
-    mode: 'ask',
-    text: 'Please take a seat. We will begin in a moment.'
-  });
-}
   function startGame() {
-    if (S.started) return; S.started = true; S.phase = 'walk'; $('intro').classList.add('hidden'); $('hud').classList.remove('hidden'); updateHud(); sfx.chime();
-    if (scene.is('vr-mode')) { rig.object3D.position.z = SEAT_Z; arrived(); } else { rig.setAttribute('walk-in', 'active', true); rig.setAttribute('walk-in', 't', 0); }
+    if (S.started) return; S.started = true; S.phase = 'walk'; unlockAudio(); $('intro').classList.add('hidden'); $('hud').classList.remove('hidden'); updateHud(); sfx.chime();
+    if (!synth) toast('Voice is not supported in this browser. Captions are shown in the speech bubble.', 5000);
+    if (scene.is('vr-mode')) { rig.object3D.position.z = SEAT_Z; arrived(); } else rig.setAttribute('walk-in', 'active', true);
   }
-function restart() {
-  S.gen++;
-
-  stopTalking();
-  stopFacialAnimations();
-
-  try {
-    if ('speechSynthesis' in window) {
-      speechSynthesis.cancel();
-    }
-  } catch (e) {
-    // Optional browser feature.
+  function restart() {
+    S.gen++; stopTalking(); stopFacialAnimations(); stopDictation(); clearTimeout(toastTimer); freshState();
+    hideAnswerBox(); hideFeedback(); $('outro').classList.add('hidden'); $('help').classList.add('hidden'); $('btn-help').setAttribute('aria-expanded', 'false'); $('toast').className = '';
+    rig.setAttribute('walk-in', 'active', false); buildAll(); rig.object3D.position.set(0, 0, START_Z); updateHud(); startGame();
   }
-
-  clearTimeout(toastTimer);
-
-  freshState();
-
-  hideAccessibleAnswers();
-
-  $('outro').classList.add('hidden');
-  $('help').classList.add('hidden');
-
-  $('btn-help').setAttribute('aria-expanded', 'false');
-
-  $('toast').className = '';
-
-  rig.setAttribute('walk-in', 'active', false);
-
-  buildAll();
-
-  rig.object3D.position.set(0, 0, START_Z);
-
-  S.started = false;
-
-  startGame();
-}
-  scene.addEventListener('enter-vr', () => { if (!S.started) startGame(); else if (S.phase === 'walk') { rig.setAttribute('walk-in', 'active', false); rig.object3D.position.z = SEAT_Z; arrived(); } });
-  $('btn-enter').addEventListener('click', startGame); $('btn-again').addEventListener('click', restart);
+  scene.addEventListener('enter-vr', () => { if (!S.started) startGame(); else if (S.phase === 'walk') { rig.setAttribute('walk-in', 'active', false); rig.object3D.position.z = SEAT_Z; arrived(); } else if (S.phase === 'ask') buildVrAnswer(); });
+  scene.addEventListener('exit-vr', () => { if (S.phase === 'ask') clearCards(); });
+  $('btn-enter').addEventListener('click', startGame); $('btn-again').addEventListener('click', restart); $('btn-download').addEventListener('click', downloadReport);
   $('btn-restart').addEventListener('click', () => { if (confirm('Restart the interview?')) restart(); });
+  $('btn-skip').addEventListener('click', () => { if (S.phase === 'greeting') { stopTalking(); showQuestion(0); } });
   $('btn-help').addEventListener('click', () => { const o = $('help').classList.toggle('hidden'); $('btn-help').setAttribute('aria-expanded', String(!o)); });
   $('btn-sound').addEventListener('click', () => { muted = !muted; $('btn-sound').textContent = muted ? 'Sound: off' : 'Sound: on'; $('btn-sound').setAttribute('aria-pressed', String(!muted)); });
-  $('btn-voice').addEventListener('click', () => {
-  S.voice = !S.voice;
-
-  $('btn-voice').textContent =
-    S.voice ? 'Voice: on' : 'Voice: off';
-
-  $('btn-voice').setAttribute(
-    'aria-pressed',
-    String(S.voice)
-  );
-
-  if (!S.voice) {
-    stopTalking();
-  }
-});
+  $('btn-voice').addEventListener('click', () => { S.voice = !S.voice; $('btn-voice').textContent = S.voice ? 'Voice: on' : 'Voice: off'; $('btn-voice').setAttribute('aria-pressed', String(S.voice)); if (!S.voice) stopTalking(); });
+  $('ab-mic').addEventListener('click', toggleDictation); $('ab-send').addEventListener('click', submit);
   function boot() { buildAll(); updateHud(); }
   if (scene.hasLoaded) boot(); else scene.addEventListener('loaded', boot);
 
-  window.OP = { S, REG, QUESTIONS, startGame, restart, results, finish,
+  window.OP = { S, REG, QUESTIONS, startGame, restart, results, finish, evaluate,
     skipWalk() { rig.setAttribute('walk-in', 'active', false); rig.object3D.position.z = SEAT_Z; arrived(); },
+    answer(text) { if (S.phase !== 'ask') return false; setDraft(text); submit(); return true; }, next() { advance(); },
     click(label) { const el = REG.find((e) => e.opLabel === label && e.parentNode); if (!el) return false; el.emit('click'); return true; },
     labels() { return REG.filter((e) => e.parentNode).map((e) => e.opLabel); } };
 })();
