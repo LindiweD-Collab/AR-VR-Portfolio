@@ -119,13 +119,6 @@ button:focus-visible,
   background: #f0fff7;
 }
 
-#accessible-answers .answer-accessible .answer-letter {
-  display: inline-block;
-  color: var(--ocean);
-  font-weight: 800;
-  margin-right: 8px;
-}
-
 #closing-message {
   font-size: 0.95rem;
   line-height: 1.5;
@@ -159,16 +152,6 @@ button:focus-visible,
   #btn-sound,
   #btn-restart {
     display: inline-block;
-  }
-
-  #accessible-answers {
-    bottom: 48px;
-    max-height: 45vh;
-  }
-
-  .answer-accessible {
-    font-size: 0.88rem;
-    padding: 12px;
   }
 
   .bar {
@@ -219,10 +202,7 @@ button:focus-visible,
       </ul>
     </div>
     <div id="toast" role="status" aria-live="polite"></div>
-    <div id="accessible-answers" class="hidden" aria-label="Interview answer choices">
-  <h2>Choose your response</h2>
-  <div id="accessible-answer-list"></div>
-</div>
+    
   </div>
 
   <div id="intro" class="screen">
@@ -605,8 +585,6 @@ function showQuestion(i) {
   nextBtn = null;
   clearCards();
 
-  showAccessibleAnswers(q);
-
   say(q.ask);
 
   const opts = shuffle(q.options);
@@ -674,41 +652,7 @@ function showQuestion(i) {
   });
 }
 
-  function showAccessibleAnswers(question) {
-  const container = $('accessible-answers');
-  const list = $('accessible-answer-list');
-
-  list.innerHTML = '';
-
-  question.options.forEach((option, index) => {
-    const button = document.createElement('button');
-
-    button.type = 'button';
-    button.className = 'answer-accessible';
-
-    const letter = document.createElement('span');
-    letter.className = 'answer-letter';
-    letter.textContent = `${String.fromCharCode(65 + index)}.`;
-
-    button.appendChild(letter);
-    button.appendChild(document.createTextNode(option.text));
-
-    button.addEventListener('click', () => {
-      if (S.phase !== 'ask') return;
-
-      pick(option, null);
-    });
-
-    list.appendChild(button);
-  });
-
-  container.classList.remove('hidden');
-}
-
-function hideAccessibleAnswers() {
-  $('accessible-answers').classList.add('hidden');
-  $('accessible-answer-list').innerHTML = '';
-}
+  
   function clearCards() { if (cardsGroup) { cardsGroup.querySelectorAll('a-plane').forEach((e) => { const i = REG.indexOf(e); if (i > -1) REG.splice(i, 1); }); removeEl(cardsGroup); cardsGroup = null; } }
 
 function pick(o, el) {
@@ -727,8 +671,6 @@ function pick(o, el) {
     dims: q.dims
   });
 
-  // Remove the accessible answer buttons.
-  hideAccessibleAnswers();
 
   // Lock the 3D answer cards.
   if (cardsGroup) {
@@ -897,22 +839,27 @@ function pick(o, el) {
     } });
   function arrived() { if (S.phase !== 'walk') return; S.phase = 'greet'; greet(); }
   function greet() {
-  bubble.redraw({
-    mode: 'ask',
-    text: 'Good morning, and welcome to Nova Analytics. I am Thandi Mokoena, Head of Analytics. Thank you for joining me today. We will talk about your experience, how you approach problems and some Business Analyst fundamentals. Please take your time.'
-  });
-
-  setFace('smile');
+  S.phase = 'greeting';
+  updateHUD();
 
   speak(
-    'Good morning, and welcome to Nova Analytics. I am Thandi Mokoena, Head of Analytics. Thank you for joining me today. We will talk about your experience, how you approach problems and some Business Analyst fundamentals. Please take your time.'
+    "Hello, and welcome to Nova Analytics. " +
+    "My name is Thandi Mokoena. " +
+    "I'll be conducting your interview today for the Junior Business Analyst position. " +
+    "Thank you for taking the time to meet with me. " +
+    "We'll go through six interview questions. " +
+    "For each question, choose the response that best represents how you would handle the situation. " +
+    "After each answer, I'll give you some feedback. " +
+    "Take your time, and let's get started.",
+    14000
   );
 
-  toast('Your interview is about to begin.', 4000);
-
   later(() => {
+    if (S.phase !== 'greeting') return;
+
+    stopTalking();
     showQuestion(0);
-  }, 6500);
+  }, 15000);
 }
 function closingInterview() {
   const message =
