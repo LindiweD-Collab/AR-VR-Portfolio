@@ -2,9 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>XR Interview Simulator | Practise a job interview in WebXR</title>
-<meta name="description" content="A WebXR job interview practice room. Meet the interviewer, answer six questions, get coaching on each answer and a performance report. Plays on a laptop, a phone or a VR headset." />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Interview Ready XR | An Immersive Interview Practice Experience</title>
+
+<meta name="description" content="Step into a simulated job interview. Practise responding to six realistic questions, receive immediate coaching and explore a personalised competency report in an interactive WebXR environment." />
+
+<meta name="theme-color" content="#03045E" />
+
+<meta property="og:title" content="Interview Ready XR | Triad Immersive Studio" />
+<meta property="og:description" content="A virtual interview experience designed to help emerging professionals practise, reflect and prepare for the workplace." />
+<meta property="og:type" content="website" />
 <style>
   :root { --deep:#03045E; --ocean:#0077B6; --sea:#00B4D8; --aqua:#CAF0F8; --gold:#F4B942; --coral:#FF7B6B; --green:#2BB673; --ink:#10264A; --paper:#FFFFFF; }
   * { box-sizing: border-box; }
@@ -42,6 +49,152 @@
   .credit { position: absolute; left: 14px; bottom: 10px; font-size: 0.72rem; font-weight: 800; color: var(--deep); opacity: 0.8; pointer-events: none; }
   @media (max-width: 760px) { #hud-left { width: 190px; } .role b { font-size: 0.86rem; } .credit { display: none; } #btn-voice, #btn-sound, #btn-restart { display: none; } #toast { bottom: 20px; font-size: 0.9rem; } .bar { grid-template-columns: 110px 1fr 42px; font-size: 0.82rem; } }
   .a-enter-vr-button, .a-enter-ar-button { z-index: 11; }
+  /* Accessibility and responsive improvements */
+button:focus-visible,
+.answer-accessible:focus-visible {
+  outline: 4px solid var(--gold);
+  outline-offset: 4px;
+}
+
+.screen {
+  overscroll-behavior: contain;
+}
+
+.panel {
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+}
+
+.answer-accessible {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 2px solid #cfe3f3;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 8px 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.answer-accessible:hover {
+  background: #eef8fd;
+  border-color: var(--ocean);
+}
+
+.answer-accessible:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#accessible-answers {
+  position: absolute;
+  left: 50%;
+  bottom: 76px;
+  transform: translateX(-50%);
+  width: min(620px, calc(100vw - 24px));
+  max-height: 42vh;
+  overflow-y: auto;
+  pointer-events: auto;
+  padding: 10px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.97);
+  box-shadow: 0 8px 28px rgba(3,4,94,0.2);
+}
+
+#accessible-answers h2 {
+  font-size: 0.9rem;
+  margin: 0 0 8px;
+}
+
+#accessible-answers .answer-accessible {
+  margin: 6px 0;
+}
+
+#accessible-answers .answer-accessible.selected {
+  border-color: var(--green);
+  background: #f0fff7;
+}
+
+#accessible-answers .answer-accessible .answer-letter {
+  display: inline-block;
+  color: var(--ocean);
+  font-weight: 800;
+  margin-right: 8px;
+}
+
+#closing-message {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: #eef8fd;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 12px 0;
+}
+
+@media (max-width: 760px) {
+  #hud-left {
+    top: 8px;
+    left: 8px;
+    width: min(220px, 58vw);
+  }
+
+  #hud-right {
+    top: 8px;
+    right: 8px;
+    max-width: 38vw;
+    gap: 5px;
+  }
+
+  #hud-right .btn {
+    font-size: 0.72rem;
+    padding: 7px 9px;
+  }
+
+  #btn-voice,
+  #btn-sound,
+  #btn-restart {
+    display: inline-block;
+  }
+
+  #accessible-answers {
+    bottom: 48px;
+    max-height: 45vh;
+  }
+
+  .answer-accessible {
+    font-size: 0.88rem;
+    padding: 12px;
+  }
+
+  .bar {
+    grid-template-columns: 100px 1fr 40px;
+    gap: 6px;
+    font-size: 0.78rem;
+  }
+
+  .panel .top {
+    padding: 20px 16px;
+  }
+
+  .panel .body {
+    padding: 18px 16px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 </style>
 <script src="assets/aframe.min.js"></script>
 </head>
@@ -66,6 +219,10 @@
       </ul>
     </div>
     <div id="toast" role="status" aria-live="polite"></div>
+    <div id="accessible-answers" class="hidden" aria-label="Interview answer choices">
+  <h2>Choose your response</h2>
+  <div id="accessible-answer-list"></div>
+</div>
   </div>
 
   <div id="intro" class="screen">
@@ -80,24 +237,29 @@
           <div><b>The result</b>A report on communication, confidence, technical knowledge and problem solving</div>
         </div>
         <button class="btn gold big" id="btn-enter" type="button">Walk into the interview</button>
-        <p class="fine">Practice tool for learning and portfolio purposes. Nova Analytics and Ms Mokoena are fictional. Real interviewers vary, so use this to build habits, not to predict an outcome.</p>
+        <p class="fine">
+  Educational prototype. Your report is based on the answer options
+  you select in this simulation. It does not assess your actual
+  speaking ability, predict hiring decisions or submit information
+  to an employer. Nova Analytics and its interviewer are fictional.
+</p>
       </div>
     </div>
   </div>
 
   <div id="outro" class="screen hidden">
     <div class="panel">
-      <div class="top"><span class="tagline">Interview performance</span><h1 class="title" style="font-size:clamp(1.5rem,5vw,2.2rem)">How did it go?</h1></div>
+      <div class="top"><span class="tagline">Interview performance</span><h1 class="title" style="font-size:clamp(1.5rem,5vw,2.2rem)">Your <em>Practice Report</em></h1></div>
       <div class="body">
         <div class="bars" id="o-bars"></div>
-        <div class="overall"><div style="font-size:.74rem;letter-spacing:.1em;font-weight:800;opacity:.85">OVERALL</div><div class="n" id="o-overall">0%</div><span class="rec" id="o-rec">READY FOR INTERVIEW</span></div>
+        <div class="overall"><div style="font-size:.74rem;letter-spacing:.1em;font-weight:800;opacity:.85">PRACTICE SCORE</div><div class="n" id="o-overall">0%</div><span class="rec" id="o-rec">PRACTICE PERFOMANCE</span></div>
         <div class="tips" id="o-tips"></div>
         <div class="qs" id="o-qs"></div>
         <div style="margin-top:16px"><button class="btn gold big" id="btn-again" type="button">Practise again</button></div>
       </div>
     </div>
   </div>
-  <div class="credit">Prototype by Lindiwe Dlomo, TechBridge Innovations</div>
+  <div class="credit">Created by Lindiwe Dlomo. A Triad Immersive Studio experience</div>
 </div>
 
 <a-scene id="scene" background="color: #CAF0F8" renderer="antialias: true" loading-screen="backgroundColor: #03045E; dotsColor: #F4B942"
@@ -126,7 +288,12 @@
 
   /* ═══════════ The interview content: edit freely ═══════════ */
   const SEAT_Z = 2.4, START_Z = 4.2;
-  const DIMS = { comm: 'Communication', conf: 'Confidence', tech: 'Technical knowledge', prob: 'Problem solving' };
+  const DIMS = {
+    comm: 'Communication',
+    conf: 'Professional confidence',
+    tech: 'Business analysis knowledge',
+    prob: 'Analytical problem solving'
+  };
   const TIPS = {
     comm: 'Structure each answer: make your point first, add one specific example, then finish with the result. Aim for under two minutes.',
     conf: 'Talk about your own contribution using "I", and back every claim with a concrete example. Prepare a short pitch for why you fit the role.',
@@ -255,7 +422,50 @@
   }
 
   /* ═══════════ The interviewer ═══════════ */
-  let head = null, faceEl = null, faceCtx = null, faceTex = null, faceState = 'neutral', talkTimer = null, blinkTimer = null;
+let head = null;
+let faceEl = null;
+let faceCtx = null;
+let faceTex = null;
+let faceState = 'neutral';
+
+let talkTimer = null;
+let blinkTimer = null;
+let speechTimeout = null;
+let blinkTimeout = null;
+let speechGeneration = 0;
+  function stopTalking() {
+  speechGeneration++;
+
+  clearInterval(talkTimer);
+  clearTimeout(speechTimeout);
+
+  talkTimer = null;
+  speechTimeout = null;
+
+  try {
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
+    }
+  } catch (e) {
+    // Speech is optional.
+  }
+
+  if (faceCtx) {
+    drawFace(faceState);
+  }
+}
+
+function stopFacialAnimations() {
+  clearInterval(blinkTimer);
+  clearTimeout(blinkTimeout);
+  clearInterval(talkTimer);
+  clearTimeout(speechTimeout);
+
+  blinkTimer = null;
+  blinkTimeout = null;
+  talkTimer = null;
+  speechTimeout = null;
+}
   function drawFace(expr) {
     const x = faceCtx; x.clearRect(0, 0, 256, 256); x.lineCap = 'round'; x.lineJoin = 'round';
     const blink = expr === 'blink', mood = blink ? faceState : expr;
@@ -284,15 +494,91 @@
     faceEl = mk('a-plane', { position: '0 -0.005 0.157', width: 0.27, height: 0.27, material: 'shader: flat; transparent: true' }); faceEl.addEventListener('loaded', () => { const m = faceEl.getObject3D('mesh'); m.material.map = faceTex; m.material.toneMapped = false; m.material.needsUpdate = true; }); add(head, faceEl);
     head.setAttribute('animation__idle', 'property: rotation; from: 0 -3 0; to: 0 3 0; dir: alternate; loop: true; dur: 3600; easing: easeInOutSine');
     blob(world, 0, -1.25, 0.5, 0.4);
-    clearInterval(blinkTimer); blinkTimer = setInterval(() => { if (!faceCtx) return; drawFace('blink'); setTimeout(() => drawFace(faceState), 130); }, 3600);
+    clearInterval(blinkTimer);
+clearTimeout(blinkTimeout);
+
+function blink() {
+  if (!faceCtx || !live()) return;
+
+  drawFace('blink');
+
+  blinkTimeout = setTimeout(() => {
+    if (faceCtx) drawFace(faceState);
+
+    blinkTimer = setTimeout(blink, 3000 + Math.random() * 2500);
+  }, 130);
+}
+
+blinkTimer = setTimeout(blink, 2500);
   }
   function nod() { head.removeAttribute('animation__react'); head.setAttribute('animation__react', 'property: rotation; from: 0 0 0; to: 13 0 0; dir: alternate; dur: 260; loop: 4; easing: easeInOutSine'); }
   function shake() { head.removeAttribute('animation__react'); head.setAttribute('animation__react', 'property: rotation; from: 0 -9 0; to: 0 9 0; dir: alternate; dur: 230; loop: 4; easing: easeInOutSine'); }
   function speak(text) {
-    clearInterval(talkTimer); let n = 0; const dur = Math.min(6500, 900 + text.length * 52);
-    talkTimer = setInterval(() => { drawFace(n++ % 2 ? 'talkA' : 'talkB'); }, 150); setTimeout(() => { clearInterval(talkTimer); drawFace(faceState); }, dur);
-    if (S.voice && 'speechSynthesis' in window) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = 0.98; u.pitch = 1.05; speechSynthesis.speak(u); } catch (e) { /* optional */ } }
+  stopTalking();
+
+  const currentGeneration = speechGeneration;
+  let n = 0;
+
+  const duration = Math.min(
+    6500,
+    900 + text.length * 52
+  );
+
+  talkTimer = setInterval(() => {
+    if (currentGeneration !== speechGeneration) return;
+
+    drawFace(
+      n++ % 2 ? 'talkA' : 'talkB'
+    );
+  }, 150);
+
+  speechTimeout = setTimeout(() => {
+    if (currentGeneration !== speechGeneration) return;
+
+    clearInterval(talkTimer);
+    talkTimer = null;
+
+    drawFace(faceState);
+  }, duration);
+
+  if (S.voice && 'speechSynthesis' in window) {
+    try {
+      const utterance = new SpeechSynthesisUtterance(text);
+
+      utterance.lang = 'en-GB';
+      utterance.rate = 0.98;
+      utterance.pitch = 1.05;
+
+      utterance.onend = () => {
+        if (currentGeneration !== speechGeneration) return;
+
+        clearInterval(talkTimer);
+        clearTimeout(speechTimeout);
+
+        talkTimer = null;
+        speechTimeout = null;
+
+        drawFace(faceState);
+      };
+
+      utterance.onerror = () => {
+        if (currentGeneration !== speechGeneration) return;
+
+        clearInterval(talkTimer);
+        clearTimeout(speechTimeout);
+
+        talkTimer = null;
+        speechTimeout = null;
+
+        drawFace(faceState);
+      };
+
+      speechSynthesis.speak(utterance);
+    } catch (e) {
+      // Visual interviewer animation remains available.
+    }
   }
+}
 
   /* ═══════════ Speech bubble, answer cards, flow ═══════════ */
   let bubble = null, cardsGroup = null, nextBtn = null;
@@ -308,32 +594,244 @@
   }
   const say = (text) => { bubble.redraw({ mode: 'ask', text, note: '', quality: '' }); setFace('smile'); speak(text); later(() => setFace('neutral'), 1100); };
 
-  function showQuestion(i) {
-    S.qi = i; S.phase = 'ask'; const q = QUESTIONS[i]; updateHud(); removeEl(nextBtn); nextBtn = null; clearCards();
-    say(q.ask);
-    const opts = shuffle(q.options); cardsGroup = add(world, mk('a-entity', { position: '0 0.8 0.9' }));
-    opts.forEach((o, k) => makePanel(cardsGroup, { w: 2.1, h: 0.33, y: 0.35 - k * 0.35, z: 0.0, ppm: 440, label: `ANS Q${i + 1} ${o.q}`, state: { opt: o, picked: false, dim: false }, onClick: (el) => pick(o, el),
+function showQuestion(i) {
+  S.qi = i;
+  S.phase = 'ask';
+
+  const q = QUESTIONS[i];
+
+  updateHud();
+  removeEl(nextBtn);
+  nextBtn = null;
+  clearCards();
+
+  showAccessibleAnswers(q);
+
+  say(q.ask);
+
+  const opts = shuffle(q.options);
+
+  cardsGroup = add(
+    world,
+    mk('a-entity', { position: '0 0.8 0.9' })
+  );
+
+  opts.forEach((o, k) => {
+    makePanel(cardsGroup, {
+      w: 2.1,
+      h: 0.55,
+      y: 0.55 - k * 0.58,
+      z: 0.0,
+      ppm: 440,
+      label: `ANS Q${i + 1} ${o.q}`,
+      state: {
+        opt: o,
+        picked: false,
+        dim: false
+      },
+      onClick: (el) => pick(o, el),
+
       draw: (ctx, W, H, s) => {
-        const col = [C.ocean, C.sea, '#6A5ACD'][k % 3], picked = s.picked, q2 = s.opt.q, rc = q2 === 'strong' ? C.green : q2 === 'okay' ? '#E09A1A' : C.coral;
-        ctx.globalAlpha = s.dim ? 0.45 : 1; shadowCard(ctx, 10, 8, W - 20, H - 20, 24, picked ? '#F4FFF9' : s.hover ? '#EAF8FD' : C.paper, picked ? rc : s.hover ? col : '#cfe3f3', picked || s.hover ? 6 : 3);
-        ctx.beginPath(); ctx.arc(50, H / 2 - 4, 21, 0, 7); ctx.fillStyle = picked ? rc : col; ctx.fill(); setFont(ctx, 24, 800); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String.fromCharCode(65 + k), 50, H / 2 - 3);
-        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = C.ink; setFont(ctx, 24, 600); wrap(ctx, s.opt.text, 90, H / 2 - 20, W - 112, 29); ctx.globalAlpha = 1;
-      } }));
-  }
+        const col = [C.ocean, C.sea, '#6A5ACD'][k % 3];
+
+        shadowCard(
+          ctx,
+          10,
+          8,
+          W - 20,
+          H - 20,
+          24,
+          s.picked ? '#F4FFF9' : s.hover ? '#EAF8FD' : C.paper,
+          s.picked ? C.green : s.hover ? col : '#cfe3f3',
+          s.picked || s.hover ? 6 : 3
+        );
+
+        ctx.beginPath();
+        ctx.arc(50, H / 2, 21, 0, 7);
+        ctx.fillStyle = s.picked ? C.green : col;
+        ctx.fill();
+
+        setFont(ctx, 24, 800);
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String.fromCharCode(65 + k), 50, H / 2);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = C.ink;
+        setFont(ctx, 23, 600);
+
+        wrap(
+          ctx,
+          s.opt.text,
+          90,
+          H / 2 - 15,
+          W - 112,
+          27
+        );
+      }
+    });
+  });
+}
+
+  function showAccessibleAnswers(question) {
+  const container = $('accessible-answers');
+  const list = $('accessible-answer-list');
+
+  list.innerHTML = '';
+
+  question.options.forEach((option, index) => {
+    const button = document.createElement('button');
+
+    button.type = 'button';
+    button.className = 'answer-accessible';
+
+    const letter = document.createElement('span');
+    letter.className = 'answer-letter';
+    letter.textContent = `${String.fromCharCode(65 + index)}.`;
+
+    button.appendChild(letter);
+    button.appendChild(document.createTextNode(option.text));
+
+    button.addEventListener('click', () => {
+      if (S.phase !== 'ask') return;
+
+      pick(option, null);
+    });
+
+    list.appendChild(button);
+  });
+
+  container.classList.remove('hidden');
+}
+
+function hideAccessibleAnswers() {
+  $('accessible-answers').classList.add('hidden');
+  $('accessible-answer-list').innerHTML = '';
+}
   function clearCards() { if (cardsGroup) { cardsGroup.querySelectorAll('a-plane').forEach((e) => { const i = REG.indexOf(e); if (i > -1) REG.splice(i, 1); }); removeEl(cardsGroup); cardsGroup = null; } }
 
-  function pick(o, el) {
-    if (S.phase !== 'ask') return; S.phase = 'noted'; const i = S.qi, q = QUESTIONS[i];
-    S.answers.push({ i, q: o.q, pts: o.pts, dims: q.dims });
-    cardsGroup.querySelectorAll('a-plane').forEach((p) => { if (p === el) { p.redraw({ picked: true, dim: false, locked: true }); p.state.locked = true; p.object3D.scale.set(1, 1, 1); p.object3D.position.y = 0.35; } else removeEl(p); });
-    bubble.redraw({ mode: 'note', note: o.note, quality: o.q });
-    if (o.q === 'strong') { setFace('smile'); nod(); sfx.chime(); } else if (o.q === 'okay') { setFace('neutral'); nod(); sfx.soft(); } else { setFace('concern'); shake(); sfx.low(); }
-    clearInterval(talkTimer); later(() => setFace('neutral'), 2600);
-    const last = i === QUESTIONS.length - 1;
-    nextBtn = makePanel(world, { w: 1.3, h: 0.28, x: 0, y: 0.75, z: 0.9, ppm: 440, label: 'NEXT', onClick: () => { removeEl(nextBtn); nextBtn = null; clearCards(); last ? finish() : showQuestion(i + 1); },
-      draw: (ctx, W, H, s) => { shadowCard(ctx, 8, 6, W - 16, H - 16, 22, s.hover ? '#FFD479' : C.gold, null); ctx.fillStyle = C.deep; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; setFont(ctx, 32, 800); ctx.fillText(last ? 'See my results' : 'Next question', W / 2, H / 2 - 2); } });
-    updateHud();
+function pick(o, el) {
+  if (S.phase !== 'ask' || S.ended) return;
+
+  // Prevent multiple answers for one question.
+  S.phase = 'noted';
+
+  const i = S.qi;
+  const q = QUESTIONS[i];
+
+  S.answers.push({
+    i,
+    q: o.q,
+    pts: o.pts,
+    dims: q.dims
+  });
+
+  // Remove the accessible answer buttons.
+  hideAccessibleAnswers();
+
+  // Lock the 3D answer cards.
+  if (cardsGroup) {
+    cardsGroup.querySelectorAll('a-plane').forEach((p) => {
+      if (p === el) {
+        p.redraw({
+          picked: true,
+          dim: false,
+          locked: true
+        });
+
+        p.state.locked = true;
+        p.object3D.scale.set(1, 1, 1);
+      } else {
+        removeEl(p);
+      }
+    });
   }
+
+  bubble.redraw({
+    mode: 'note',
+    note: o.note,
+    quality: o.q
+  });
+
+  if (o.q === 'strong') {
+    setFace('smile');
+    nod();
+    sfx.chime();
+  } else if (o.q === 'okay') {
+    setFace('neutral');
+    nod();
+    sfx.soft();
+  } else {
+    setFace('concern');
+    shake();
+    sfx.low();
+  }
+
+  stopTalking();
+
+  later(() => {
+    setFace('neutral');
+  }, 2600);
+
+  const last = i === QUESTIONS.length - 1;
+
+  nextBtn = makePanel(world, {
+    w: 1.3,
+    h: 0.28,
+    x: 0,
+    y: 0.75,
+    z: 0.9,
+    ppm: 440,
+    label: 'NEXT',
+
+    onClick: () => {
+      removeEl(nextBtn);
+      nextBtn = null;
+      clearCards();
+
+      if (last) {
+        finish();
+      } else {
+        showQuestion(i + 1);
+      }
+    },
+
+    draw: (ctx, W, H, s) => {
+      shadowCard(
+        ctx,
+        8,
+        6,
+        W - 16,
+        H - 16,
+        22,
+        s.hover ? '#FFD479' : C.gold,
+        null
+      );
+
+      ctx.fillStyle = C.deep;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      setFont(ctx, 32, 800);
+
+      ctx.fillText(
+        last ? 'See my results' : 'Next question',
+        W / 2,
+        H / 2 - 2
+      );
+    }
+  });
+
+  updateHud();
+
+  toast(
+    last
+      ? 'You have completed all six questions. View your practice report.'
+      : 'Review your coaching note, then continue when you are ready.',
+    4500
+  );
+}
 
   /* ═══════════ Results ═══════════ */
   function results() {
@@ -342,15 +840,36 @@
     S.answers.forEach((a) => a.dims.forEach((d) => { earned[d] += a.pts[d] || 0; }));
     const pct = {}; Object.keys(DIMS).forEach((d) => { pct[d] = Math.round(100 * earned[d] / max[d]); });
     const overall = Math.round(Object.values(pct).reduce((a, b) => a + b, 0) / 4);
-    const rec = overall >= 80 ? 'READY FOR INTERVIEW' : overall >= 60 ? 'ALMOST THERE' : 'KEEP PRACTISING';
+    const rec = overall >= 80
+      ? 'STRONG PRACTICE PERFORMANCE'
+      : overall >= 60
+        ? 'DEVELOPING PERFORMANCE'
+        : 'FURTHER PRACTICE RECOMMENDED';
     const sorted = Object.keys(pct).sort((a, b) => pct[b] - pct[a]);
     return { pct, overall, rec, best: sorted[0], focus: sorted[sorted.length - 1] };
   }
   function finish() {
-    if (S.ended) return; S.phase = 'done'; S.ended = true; const r = results(); S.result = r; try { speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ok */ }
+    if (S.ended) return; S.phase = 'done'; S.ended = true; closingInterview(); const r = results(); S.result = r; try { speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ok */ }
     $('o-bars').innerHTML = Object.keys(DIMS).map((d) => `<div class="bar"><span>${DIMS[d]}</span><div class="track"><div class="fill" data-w="${r.pct[d]}"></div></div><span class="pct">${r.pct[d]}%</span></div>`).join('');
     $('o-overall').textContent = r.overall + '%'; $('o-rec').textContent = r.rec;
-    $('o-tips').innerHTML = r.overall >= 95 ? `<b>Excellent.</b> You gave a strong answer to almost every question. Keep your examples fresh and real.` : `<b>Strongest area: ${DIMS[r.best]}.</b> Practise next: <b>${DIMS[r.focus]}</b>. ${TIPS[r.focus]}`;
+   $('o-tips').innerHTML = `
+  <b>Your strongest practice area:</b>
+  ${DIMS[r.best]}.<br><br>
+
+  <b>Your development priority:</b>
+  ${DIMS[r.focus]}.<br>
+
+  ${TIPS[r.focus]}<br><br>
+
+  <b>How to improve:</b>
+  Practise the question again using a real example from your
+  education, projects, volunteering or work experience.<br><br>
+
+  <b>Remember:</b>
+  This report reflects your selected responses in this practice
+  scenario. It is a learning guide, not a measure of your worth
+  or your potential.
+`;
     $('o-qs').innerHTML = S.answers.map((a) => `<div><span>Q${a.i + 1}. ${QUESTIONS[a.i].short}</span><span class="${a.q === 'strong' ? 'strong' : a.q === 'okay' ? 'okay' : 'weak'}">${a.q === 'strong' ? 'Strong' : a.q === 'okay' ? 'Okay' : 'Weak'}</span></div>`).join('');
     $('outro').classList.remove('hidden'); requestAnimationFrame(() => setTimeout(() => document.querySelectorAll('.fill').forEach((f) => { f.style.width = f.dataset.w + '%'; }), 80));
     sfx.win(); setFace(r.overall >= 80 ? 'smile' : 'neutral'); updateHud(); if (scene.is('vr-mode')) showEnd3D(r);
@@ -378,29 +897,122 @@
     } });
   function arrived() { if (S.phase !== 'walk') return; S.phase = 'greet'; greet(); }
   function greet() {
-    bubble.redraw({ mode: 'ask', text: 'Good morning, and welcome to Nova Analytics. I am Thandi Mokoena. Please, take a seat.' }); setFace('smile'); speak('Good morning, and welcome to Nova Analytics. I am Thandi Mokoena. Please, take a seat.');
-    toast('Look around the room. The interview is about to begin.', 3600); later(() => showQuestion(0), 4800);
+  bubble.redraw({
+    mode: 'ask',
+    text: 'Good morning, and welcome to Nova Analytics. I am Thandi Mokoena, Head of Analytics. Thank you for joining me today. We will talk about your experience, how you approach problems and some Business Analyst fundamentals. Please take your time.'
+  });
+
+  setFace('smile');
+
+  speak(
+    'Good morning, and welcome to Nova Analytics. I am Thandi Mokoena, Head of Analytics. Thank you for joining me today. We will talk about your experience, how you approach problems and some Business Analyst fundamentals. Please take your time.'
+  );
+
+  toast('Your interview is about to begin.', 4000);
+
+  later(() => {
+    showQuestion(0);
+  }, 6500);
+}
+function closingInterview() {
+  const message =
+    'Thank you for your time today. That concludes our practice interview. You can now review your feedback and identify the areas you would like to improve.';
+
+  bubble.redraw({
+    mode: 'ask',
+    text: message
+  });
+
+  setFace('smile');
+  speak(message);
+}
+  /* ═══════════ Build / start / restart ═══════════ */
+function buildAll() {
+  stopFacialAnimations();
+
+  while (world.firstChild) {
+    world.removeChild(world.firstChild);
   }
 
-  /* ═══════════ Build / start / restart ═══════════ */
-  function buildAll() {
-    while (world.firstChild) world.removeChild(world.firstChild); REG.length = 0; cardsGroup = null; nextBtn = null; head = null;
-    buildRoom(); buildInterviewer(); buildBubble(); bubble.redraw({ mode: 'ask', text: 'Please take a seat. We will begin in a moment.' });
-  }
+  REG.length = 0;
+
+  cardsGroup = null;
+  nextBtn = null;
+  head = null;
+  faceEl = null;
+  faceCtx = null;
+  faceTex = null;
+
+  buildRoom();
+  buildInterviewer();
+  buildBubble();
+
+  bubble.redraw({
+    mode: 'ask',
+    text: 'Please take a seat. We will begin in a moment.'
+  });
+}
   function startGame() {
     if (S.started) return; S.started = true; S.phase = 'walk'; $('intro').classList.add('hidden'); $('hud').classList.remove('hidden'); updateHud(); sfx.chime();
     if (scene.is('vr-mode')) { rig.object3D.position.z = SEAT_Z; arrived(); } else { rig.setAttribute('walk-in', 'active', true); rig.setAttribute('walk-in', 't', 0); }
   }
-  function restart() {
-    S.gen++; try { speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ok */ } clearInterval(talkTimer); clearInterval(blinkTimer); freshState(); $('outro').classList.add('hidden'); $('help').classList.add('hidden'); buildAll();
-    rig.object3D.position.set(0, 0, START_Z); S.started = false; startGame();
+function restart() {
+  S.gen++;
+
+  stopTalking();
+  stopFacialAnimations();
+
+  try {
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
+    }
+  } catch (e) {
+    // Optional browser feature.
   }
+
+  clearTimeout(toastTimer);
+
+  freshState();
+
+  hideAccessibleAnswers();
+
+  $('outro').classList.add('hidden');
+  $('help').classList.add('hidden');
+
+  $('btn-help').setAttribute('aria-expanded', 'false');
+
+  $('toast').className = '';
+
+  rig.setAttribute('walk-in', 'active', false);
+
+  buildAll();
+
+  rig.object3D.position.set(0, 0, START_Z);
+
+  S.started = false;
+
+  startGame();
+}
   scene.addEventListener('enter-vr', () => { if (!S.started) startGame(); else if (S.phase === 'walk') { rig.setAttribute('walk-in', 'active', false); rig.object3D.position.z = SEAT_Z; arrived(); } });
   $('btn-enter').addEventListener('click', startGame); $('btn-again').addEventListener('click', restart);
   $('btn-restart').addEventListener('click', () => { if (confirm('Restart the interview?')) restart(); });
   $('btn-help').addEventListener('click', () => { const o = $('help').classList.toggle('hidden'); $('btn-help').setAttribute('aria-expanded', String(!o)); });
   $('btn-sound').addEventListener('click', () => { muted = !muted; $('btn-sound').textContent = muted ? 'Sound: off' : 'Sound: on'; $('btn-sound').setAttribute('aria-pressed', String(!muted)); });
-  $('btn-voice').addEventListener('click', () => { S.voice = !S.voice; $('btn-voice').textContent = S.voice ? 'Voice: on' : 'Voice: off'; $('btn-voice').setAttribute('aria-pressed', String(S.voice)); if (!S.voice) { try { speechSynthesis.cancel(); } catch (e) { /* ok */ } } });
+  $('btn-voice').addEventListener('click', () => {
+  S.voice = !S.voice;
+
+  $('btn-voice').textContent =
+    S.voice ? 'Voice: on' : 'Voice: off';
+
+  $('btn-voice').setAttribute(
+    'aria-pressed',
+    String(S.voice)
+  );
+
+  if (!S.voice) {
+    stopTalking();
+  }
+});
   function boot() { buildAll(); updateHud(); }
   if (scene.hasLoaded) boot(); else scene.addEventListener('loaded', boot);
 
