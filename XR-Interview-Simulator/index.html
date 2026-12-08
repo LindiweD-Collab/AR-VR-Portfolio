@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Interview Ready XR | An Immersive Interview Practice Experience</title>
-<meta name="description" content="Step into a simulated job interview. Answer six realistic questions in your own words, including a real problem you have solved, and get coaching and a personalised practice report in an interactive WebXR environment." />
+<meta name="description" content="Step into a simulated job interview for a Business Analyst or Software Engineer role. Answer eight realistic questions in your own words, including a real problem you have solved, and get coaching and a personalised practice report in an interactive WebXR environment." />
 <meta name="theme-color" content="#03045E" />
 <meta property="og:title" content="Interview Ready XR | Triad Immersive Studio" />
 <meta property="og:description" content="A virtual interview experience designed to help emerging professionals practise, reflect and prepare for the workplace." />
@@ -53,6 +53,11 @@
   .ab-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; } .ab-row .btn:last-child { margin-left: auto; } .ab-status { font-size: 0.8rem; font-weight: 700; color: var(--coral); }
   #fb-box ul { list-style: none; margin: 8px 0; padding: 0; font-size: 0.9rem; font-weight: 600; line-height: 1.45; } #fb-box li { margin: 4px 0; } #fb-box .g { color: #1b7f50; } #fb-box .r { color: #8a5a00; }
   #fb-box .q-strong { color: var(--green); } #fb-box .q-okay { color: #c98a14; } #fb-box .q-weak { color: var(--coral); }
+  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 0 0 18px; text-align: left; }
+  .rolecard { display: block; width: 100%; text-align: left; background: #fff; border: 3px solid #cfe3f3; border-radius: 16px; padding: 14px; color: var(--ink); font-size: 0.9rem; line-height: 1.4; transition: border-color .1s, background .1s; }
+  .rolecard .ri { font-size: 1.8rem; display: block; } .rolecard b { display: block; font-size: 1.02rem; } .rolecard small { color: #4a6485; font-weight: 600; }
+  .rolecard:hover { border-color: var(--sea); } .rolecard.on { border-color: var(--ocean); background: #EAF8FD; box-shadow: 0 0 0 3px rgba(0,119,182,.2); } .rolecard:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
   .a-enter-vr-button, .a-enter-ar-button { z-index: 11; }
   @media (max-width: 760px) { #hud-left { top: 8px; left: 8px; width: min(220px, 58vw); } #hud-right { top: 8px; right: 8px; max-width: 38vw; gap: 5px; } #hud-right .btn { font-size: 0.72rem; padding: 7px 9px; } .role b { font-size: 0.86rem; } .credit { display: none; } #toast { top: 112px; } .bar { grid-template-columns: 100px 1fr 40px; gap: 6px; font-size: 0.78rem; } .panel .top { padding: 20px 16px; } .panel .body { padding: 18px 16px 22px; } #answer-box, #fb-box { max-height: 62vh; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
@@ -64,7 +69,7 @@
 <body>
 <div id="ui">
   <div id="hud" class="hidden">
-    <div id="hud-left"><div class="card role"><small>Interview</small><b>Junior Business Analyst, Nova Analytics</b><div class="progress"><span id="h-q">Getting settled</span><span class="dots" id="h-dots"></span></div></div></div>
+    <div id="hud-left"><div class="card role"><small>Interview</small><b id="hud-role">Nova Analytics</b><div class="progress"><span id="h-q">Getting settled</span><span class="dots" id="h-dots"></span></div></div></div>
     <div id="hud-right">
       <button class="btn gold hidden" id="btn-skip" type="button">Skip intro</button>
       <button class="btn ghost" id="btn-help" type="button" aria-expanded="false">Help</button>
@@ -75,7 +80,7 @@
     <div class="card hidden" id="help" role="region" aria-label="How to use">
       <h2>How it works</h2>
       <ul>
-        <li>Ms Mokoena asks six questions, one at a time. Answer each in your own words.</li>
+        <li>Ms Dlomo asks eight questions, one at a time. Answer each in your own words.</li>
         <li>For the problem-solving question, use a <b>real problem you solved</b>. Say what happened, what you did and the result.</li>
         <li>Type your answer, or press <b>Dictate</b> to speak it. Press <b>Submit answer</b> (or Ctrl+Enter).</li>
         <li><b>VR:</b> use the 3D Speak and Send buttons. Press Next to move on.</li>
@@ -97,14 +102,15 @@
     <div class="panel">
       <div class="top"><span class="tagline">Interview practice room</span>
         <h1 class="title">XR Interview <em>Simulator</em></h1>
-        <p class="sub">You are interviewing for a Junior Business Analyst role at Nova Analytics. Take a seat. Ms Mokoena is ready for you.</p></div>
+        <p class="sub">Choose the role you want to practise for at Nova Analytics. Then take a seat. Ms Mokoena is ready for you.</p></div>
       <div class="body">
         <div class="how">
-          <div><b>The format</b>Six questions: about you, a real problem you solved, and the analysis basics</div>
+          <div><b>The format</b>Eight questions: about you, a real problem you solved, and role-specific technical scenarios</div>
           <div><b>Your answers</b>Type or dictate your own answers. Each one is analysed and coached</div>
           <div><b>The result</b>A report on communication, confidence, knowledge and problem solving</div>
         </div>
-        <button class="btn gold big" id="btn-enter" type="button">Walk into the interview</button>
+        <div class="roles" role="radiogroup" aria-label="Choose the interview you want to practise"><button class="rolecard" data-role="ba" role="radio" aria-checked="false" type="button"><span class="ri">&#128202;</span><b>Junior Business Analyst</b><small>Requirements, stakeholders, data analysis and conflicting priorities</small></button><button class="rolecard" data-role="se" role="radio" aria-checked="false" type="button"><span class="ri">&#128187;</span><b>Junior Software Engineer</b><small>Debugging production issues, API design, testing and code quality</small></button></div>
+        <button class="btn gold big" id="btn-enter" type="button" disabled>Choose a role to begin</button>
         <p class="fine">Educational prototype. Your answers are analysed in your browser using a simple checklist (structure, specifics, keywords). This is practice feedback, not an assessment of your ability, and it does not predict hiring decisions or submit anything to an employer. Typed answers are not sent anywhere. If you use Dictate, your browser's speech service may process your voice. Nova Analytics and its interviewer are fictional.</p>
       </div>
     </div>
@@ -118,7 +124,7 @@
         <div class="overall"><div style="font-size:.74rem;letter-spacing:.1em;font-weight:800;opacity:.85">PRACTICE SCORE</div><div class="n" id="o-overall">0%</div><span class="rec" id="o-rec">PRACTICE PERFORMANCE</span></div>
         <div class="tips" id="o-tips"></div>
         <div class="qs" id="o-qs"></div>
-        <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="btn-download" type="button">Download my answers</button><button class="btn gold big" id="btn-again" type="button">Practise again</button></div>
+        <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="btn-download" type="button">Download my answers</button><button class="btn ghost" id="btn-switch" type="button">Choose another role</button><button class="btn gold big" id="btn-again" type="button">Practise again</button></div>
       </div>
     </div>
   </div>
@@ -167,22 +173,39 @@
   const STEPS = /\b(first|then|next|after that|because|root cause|so i|step by step|started by|began by|once i)\b/i;
   const RESULT = /\b(result\w*|resolved|improv\w*|reduc\w*|saved|increas\w*|fixed it|success\w*|which meant|so that|ended up|outcome|lesson|learn(ed|t)|worked|completed|passed|delivered|%)|\d+\s?(%|percent|hours|days|minutes)/i;
   const SITU = /\b(when|while|during|at my|in my|our|my team|last|once|year|semester|project|work|school|university|college|home|community|internship|class|job)\b/i;
-  const QUESTIONS = [
-    { short: 'Tell me about yourself', ask: 'Thanks for coming in. To start, tell me about yourself.', dims: ['comm', 'conf'],
-      hint: 'A short pitch: where you come from, what you can do now, and what you want next. About 30 to 90 words.', crit: [
+  const LISTEN = /\b(listen\w*|understand\w*|perspective|their (view|side|point)|point of view|feedback|agreed|compromis\w*|common ground)\b/i;
+  const RESP = /\b(listen\w*|asked|explained|adjust\w*|changed|improv\w*|apolog\w*|compromis\w*|agreed|discussed|talked|spoke|clarif\w*|practis\w*|practic\w*|worked on)\b/i;
+  const BLAME = /\b(idiot|stupid|useless|their fault|his fault|her fault|was wrong|were wrong|hate|lazy|incompetent)\b/i;
+  const ASK_BASE = 'success|first (30|60|90)|90 days|expect\\w*|team|growth|develop\\w*|training|mentor\\w*|onboard\\w*|challenges?|projects?|culture|career|learn\\w*|tools?';
+  const ROLES = {
+    ba: { key: 'ba', title: 'Junior Business Analyst', panel: 'MS DLOMO, HEAD OF ANALYTICS', tech: 'Business analysis knowledge',
+      techTip: 'Learn the core Business Analyst toolkit: clarifying questions, user stories with acceptance criteria, stakeholder prioritisation (such as MoSCoW), process maps and basic data analysis.',
+      roleRe: /\b(business analy\w*|analyst|BA|requirements|data|process\w*|stakeholders?|nova|role|position|user stor\w*)\b/i,
+      askRe: new RegExp('\\b(' + ASK_BASE + '|stakeholders?|business|requirements|data)\\b', 'i'),
+      hireHint: 'Name two or three strengths that match a Business Analyst (asking good questions, analysing data, communicating with stakeholders) and prove each with evidence.',
+      introHint: 'A short pitch: where you come from, what you can do now (analysis, requirements, data) and what you want next. About 30 to 90 words.' },
+    se: { key: 'se', title: 'Junior Software Engineer', panel: 'MS MOKOENA, ENGINEERING MANAGER', tech: 'Software engineering knowledge',
+      techTip: 'Practise explaining your debugging steps out loud: reproduce, isolate, fix, test, prevent. Build a small project with tests and a README, and learn REST, SQL and Git well enough to explain them simply.',
+      roleRe: /\b(software|engineer\w*|developer|develop\w*|programm\w*|cod(e|ing)|python|java\w*|typescript|react|node|api\w*|git|web|app\w*|backend|frontend|full.?stack|nova|role|position)\b/i,
+      askRe: new RegExp('\\b(' + ASK_BASE + '|code review\\w*|tech stack|testing|deploy\\w*|architecture|codebase|pair\\w*|engineering)\\b', 'i'),
+      hireHint: 'Name two or three strengths for a junior engineer (learning fast, debugging, building projects, teamwork) and prove each with evidence such as a project or repo.',
+      introHint: 'A short pitch: where you come from, what you can build now (languages, projects) and what you want next. About 30 to 90 words.' }
+  };
+  function buildQuestions(key) {
+    const r = ROLES[key];
+    const intro = { short: 'Tell me about yourself', ask: 'Thanks for coming in. To start, tell me about yourself.', dims: ['comm', 'conf'], hint: r.introHint, crit: [
       { d: 'comm', t: LEN(25, 130), ok: 'Good length: focused and easy to follow.', no: 'Aim for about 30 to 90 words: a short pitch, not a one-liner or a life story.' },
-      { d: 'comm', t: (t) => /\b(studied|degree|diploma|background|experience|worked|working|trained|graduat\w*|currently|learning|learned)\b/i.test(t) && /\b(looking|want|hope|aim|goal|grow\w*|keen|excited|passionate|seeking|interested)\b/i.test(t), ok: 'You covered your background and where you are heading.', no: 'Cover three things: where you come from, what you can do now, and what you want next.' },
-      { d: 'conf', t: R(/\b(business analy\w*|analyst|BA|requirements|data|process\w*|stakeholders?|nova|role|position)\b/i), ok: 'You connected yourself to this role.', no: 'Link your background to the Business Analyst role.' },
-      { d: 'conf', t: R(/\d|\b(project|built|led|created|delivered|certificate|course|internship|volunteer\w*)\b/i), ok: 'You gave something concrete.', no: 'Add one concrete example, such as a project, course or result.' },
-      { d: 'conf', t: NOT(HEDGE), ok: 'Confident tone with no hedging.', no: 'Avoid filler and hedges like "um", "I guess" or "any job".' }] },
-    { short: 'Why should we hire you?', ask: 'Why should we hire you for this role?', dims: ['conf', 'comm'],
-      hint: 'Name two or three strengths that match the role and prove each with evidence. Talk about you, not other candidates.', crit: [
+      { d: 'comm', t: (t) => /\b(studied|degree|diploma|background|experience|worked|working|trained|graduat\w*|currently|learning|learned|self.?taught|bootcamp)\b/i.test(t) && /\b(looking|want|hope|aim|goal|grow\w*|keen|excited|passionate|seeking|interested)\b/i.test(t), ok: 'You covered your background and where you are heading.', no: 'Cover three things: where you come from, what you can do now, and what you want next.' },
+      { d: 'conf', t: R(r.roleRe), ok: 'You connected yourself to this role.', no: 'Link your background to the ' + r.title + ' role.' },
+      { d: 'conf', t: R(/\d|\b(project\w*|built|led|created|delivered|certificate|course|internship|volunteer\w*|github|app|website|bootcamp)\b/i), ok: 'You gave something concrete.', no: 'Add one concrete example, such as a project, course or result.' },
+      { d: 'conf', t: NOT(HEDGE), ok: 'Confident tone with no hedging.', no: 'Avoid filler and hedges like "um", "I guess" or "any job".' }] };
+    const hire = { short: 'Why should we hire you?', ask: 'Why should we hire you for this role?', dims: ['conf', 'comm'], hint: r.hireHint, crit: [
       { d: 'conf', t: R(/\b(skill\w*|strength\w*|strong at|good at|experience|ability|able to|bridge|deliver\w*|value|proficient|reliable|learn\w* fast)\b/i), ok: 'You named clear strengths.', no: 'Name two or three specific strengths that match the job.' },
       { d: 'conf', t: R(/\d|\b(for example|for instance|such as|when i|i have|i've|i built|i led|project\w*)\b/i), ok: 'You backed your claims with evidence.', no: 'Prove each strength with a short example or result.' },
-      { d: 'conf', t: R(/\b(role|team|nova|company|business|analy\w*|requirements|data|stakeholders?)\b/i), ok: 'You tied your answer to the role.', no: 'Connect your strengths to what this role needs.' },
+      { d: 'conf', t: R(r.roleRe), ok: 'You tied your answer to the role.', no: 'Connect your strengths to what this role needs.' },
       { d: 'comm', t: LEN(20, 110), ok: 'Concise and clear.', no: 'Keep it between 25 and 90 words: confident, not rushed or rambling.' },
-      { d: 'comm', t: NOT(/\b(better than|best candidate|everyone else|other candidates|no one|nobody else)\b/i), ok: 'Respectful tone: you talked about yourself, not others.', no: 'Avoid comparing yourself with other candidates. Talk about what you offer.' }] },
-    { short: 'A real problem you solved', ask: 'Tell me about a real problem you have solved yourself. It can be from work, school, a project or even home.', dims: ['prob', 'comm'],
+      { d: 'comm', t: NOT(/\b(better than|best candidate|everyone else|other candidates|no one|nobody else)\b/i), ok: 'Respectful tone: you talked about yourself, not others.', no: 'Avoid comparing yourself with other candidates. Talk about what you offer.' }] };
+    const problem = { short: 'A real problem you solved', ask: 'Tell me about a real problem you have solved yourself. It can be from work, school, a project or even home.', dims: ['prob', 'comm'],
       hint: 'Use your own real example. Say when it happened, what the problem was, what YOU did step by step, and the result.',
       star: [['S', 'Situation', R(SITU)], ['T', 'Problem', R(PROBLEM)], ['A', 'Action', (t) => I(t) >= 1 && ACTION.test(t)], ['R', 'Result', R(RESULT)]], crit: [
       { d: 'prob', t: R(PROBLEM), ok: 'You described a real problem clearly.', no: 'Describe the problem itself: what went wrong or what was difficult?' },
@@ -192,30 +215,67 @@
       { d: 'prob', t: R(RESULT), ok: 'You finished with a result or a lesson.', no: 'End with the result: what changed, or what did you learn?' },
       { d: 'comm', t: R(SITU), ok: 'You set the scene (when and where).', no: 'Set the scene first: when, where and who was involved.' },
       { d: 'comm', t: LEN(40, 230), ok: 'A well-sized story.', no: 'A good story is about 50 to 150 words: enough detail without rambling.' },
-      { d: 'comm', t: (t) => I(t) >= 2, ok: 'You used "I" to own your contribution.', no: 'Say "I" more: describe what you personally did, not only what the team did.' }] },
-    { short: 'Vague requirements', ask: 'A stakeholder asks you to "make the dashboard better". What do you do?', dims: ['tech', 'prob'],
-      hint: 'Think like a Business Analyst: what would you ask, how would you define "better", and how would you confirm it?', crit: [
-      { d: 'tech', t: R(/\b(clarif\w*|ask(ing)?|questions?|understand what|interview\w*|talk to|speak to|meet|workshop|discuss\w*)\b/i), ok: 'You would ask clarifying questions first.', no: 'Start by asking questions to clarify what the stakeholder really wants.' },
-      { d: 'tech', t: R(/\b(goals?|objectives?|purpose|users?|audience|needs?|pain points?|kpis?|metrics?|success|measure\w*)\b/i), ok: 'You focused on the goal and the users.', no: 'Find the goal and the users, and agree how "better" will be measured.' },
-      { d: 'tech', t: R(/\b(user stor\w*|acceptance|criteria|requirements?|document\w*|scope|specification|sign.?off|prototype|wireframe|mock.?up)\b/i), ok: 'You would document the requirements.', no: 'Write it down as requirements, such as user stories with acceptance criteria.' },
-      { d: 'prob', t: R(/\b(first|then|before|after|next|agree|define|prioriti[sz]\w*|iterate)\b/i), ok: 'Your approach is clearly ordered.', no: 'Lay out your steps in order: first, then, after that...' },
-      { d: 'prob', t: R(/\b(confirm\w*|validate\w*|check back|feedback|review\w*|test\w*|demo\w*|sign.?off)\b/i), ok: 'You would confirm with the stakeholder.', no: 'Close the loop: confirm the requirements and get feedback before building.' },
-      { d: 'prob', t: NOT(/\b(i would just|the way i think|wait until they tell|do nothing|guess)\b/i), ok: 'You avoided assuming what they want.', no: 'Do not assume or wait. Draw the requirements out with questions.' }] },
-    { short: 'Sales dropped 15%', ask: 'Sales dropped 15% last month. How would you start analysing it?', dims: ['tech', 'prob'],
-      hint: 'Think: is the data right, where exactly did it drop, what is it compared with, and who can explain why?', crit: [
-      { d: 'tech', t: R(/\b(data|accura\w*|valid\w*|quality|correct|reliable|clean\w*|reconcil\w*|reports?)\b/i), ok: 'You would check the data first.', no: 'Check the data is accurate before drawing conclusions.' },
-      { d: 'tech', t: R(/\b(break\w* (it )?down|segment\w*|by (product|region|channel|customer|store|month|week|category)|products?|region\w*|channels?|customers?|cohorts?|slice\w*)\b/i), ok: 'You would break the drop down into segments.', no: 'Break it down by product, region, channel or customer to find where it dropped.' },
-      { d: 'tech', t: R(/\b(compar\w*|last year|previous|trends?|baseline|benchmark\w*|season\w*|year.on.year|month.on.month)\b/i), ok: 'You would compare with a baseline.', no: 'Compare with last year or previous months to see if it is unusual.' },
-      { d: 'prob', t: R(/\b(hypothes\w*|root cause|why|cause\w*|reasons?|drivers?|factors?)\b/i), ok: 'You would look for the cause, not just the number.', no: 'Form hypotheses about why it dropped, then test them.' },
-      { d: 'prob', t: R(/\b(talk to|speak to|ask|sales team|marketing|stakeholders?|managers?|interview\w*|feedback)\b/i), ok: 'You would involve the people who know the business.', no: 'Talk to sales and marketing to add context the numbers cannot give.' },
-      { d: 'prob', t: NOT(/\b(nothing we can do|market is bad|just the economy|nothing can be done)\b/i), ok: 'You did not jump to a conclusion.', no: 'Avoid blaming the market without evidence. Start with the numbers.' }] },
-    { short: 'Do you have any questions for us?', ask: 'Last one. Do you have any questions for us?', dims: ['comm', 'conf'],
+      { d: 'comm', t: (t) => I(t) >= 2, ok: 'You used "I" to own your contribution.', no: 'Say "I" more: describe what you personally did, not only what the team did.' }] };
+    const feedback = { short: 'Disagreement or feedback', ask: 'Tell me about a time you disagreed with someone, or received critical feedback. What happened and what did you do?', dims: ['comm', 'conf'],
+      hint: 'Describe the situation, how you listened and responded, and what changed or what you learned. Stay respectful about the other person.', crit: [
+      { d: 'comm', t: R(SITU), ok: 'You set the scene.', no: 'Set the scene: who was involved, when, and what it was about.' },
+      { d: 'comm', t: LEN(35, 220), ok: 'A well-sized story.', no: 'Aim for 40 to 150 words with a clear beginning, middle and end.' },
+      { d: 'comm', t: R(LISTEN), ok: 'You showed you listen and consider other views.', no: 'Show you listened: say how you understood their point of view.' },
+      { d: 'conf', t: (t) => I(t) >= 2 && RESP.test(t), ok: 'You explained how you personally responded.', no: 'Say what YOU did in response: asked, explained, adjusted, agreed a compromise.' },
+      { d: 'conf', t: R(RESULT), ok: 'You shared the outcome or what you learned.', no: 'Finish with the outcome and what you learned.' },
+      { d: 'conf', t: NOT(BLAME), ok: 'Professional tone with no blaming.', no: 'Avoid blaming or criticising the other person. Stay factual and respectful.' }] };
+    const ask = { short: 'Do you have any questions for us?', ask: 'Last one. Do you have any questions for us?', dims: ['comm', 'conf'],
       hint: 'Write two thoughtful questions about the role, the team or how success is measured.', crit: [
       { d: 'comm', t: (t) => (/\?/.test(t) || /\b(what|how|can you|could you|would i|do you|is there)\b/i.test(t)) && !/\b(when can i start|leave early)\b/i.test(t), ok: 'You asked real questions.', no: 'Ask one or two actual questions, phrased clearly.' },
       { d: 'comm', t: LEN(8, 90), ok: 'Clear and well sized.', no: 'Keep it to two short, clear questions.' },
-      { d: 'conf', t: R(/\b(success|first (30|60|90)|90 days|expect\w*|team|growth|develop\w*|training|mentor\w*|onboard\w*|challenges?|projects?|culture|career|learn\w*|tools?|stakeholders?)\b/i), ok: 'Your questions show interest in the role and team.', no: 'Ask about the role: success in the first 90 days, the team, tools or growth.' },
-      { d: 'conf', t: NOT(/\b(salary|pay|leave early|holiday|friday|when can i start|benefits|how much)\b/i), ok: 'You kept logistics for later.', no: 'Save salary and leave questions for later. Show curiosity about the work.' }] }
-  ];
+      { d: 'conf', t: R(r.askRe), ok: 'Your questions show interest in the role and team.', no: 'Ask about the role: success in the first 90 days, the team, tools or growth.' },
+      { d: 'conf', t: NOT(/\b(salary|pay|leave early|holiday|friday|when can i start|benefits|how much)\b/i), ok: 'You kept logistics for later.', no: 'Save salary and leave questions for later. Show curiosity about the work.' }] };
+    const ba = [
+      { short: 'Vague requirements', ask: 'A stakeholder asks you to "make the dashboard better". What do you do?', dims: ['tech', 'prob'], hint: 'Think like a Business Analyst: what would you ask, how would you define "better", and how would you confirm it?', crit: [
+        { d: 'tech', t: R(/\b(clarif\w*|ask(ing)?|questions?|understand what|interview\w*|talk to|speak to|meet|workshop|discuss\w*)\b/i), ok: 'You would ask clarifying questions first.', no: 'Start by asking questions to clarify what the stakeholder really wants.' },
+        { d: 'tech', t: R(/\b(goals?|objectives?|purpose|users?|audience|needs?|pain points?|kpis?|metrics?|success|measure\w*)\b/i), ok: 'You focused on the goal and the users.', no: 'Find the goal and the users, and agree how "better" will be measured.' },
+        { d: 'tech', t: R(/\b(user stor\w*|acceptance|criteria|requirements?|document\w*|scope|specification|sign.?off|prototype|wireframe|mock.?up)\b/i), ok: 'You would document the requirements.', no: 'Write it down as requirements, such as user stories with acceptance criteria.' },
+        { d: 'prob', t: R(/\b(first|then|before|after|next|agree|define|prioriti[sz]\w*|iterate)\b/i), ok: 'Your approach is clearly ordered.', no: 'Lay out your steps in order: first, then, after that...' },
+        { d: 'prob', t: R(/\b(confirm\w*|validate\w*|check back|feedback|review\w*|test\w*|demo\w*|sign.?off)\b/i), ok: 'You would confirm with the stakeholder.', no: 'Close the loop: confirm the requirements and get feedback before building.' },
+        { d: 'prob', t: NOT(/\b(i would just|the way i think|wait until they tell|do nothing|guess)\b/i), ok: 'You avoided assuming what they want.', no: 'Do not assume or wait. Draw the requirements out with questions.' }] },
+      { short: 'Sales dropped 15%', ask: 'Sales dropped 15% last month. How would you start analysing it?', dims: ['tech', 'prob'], hint: 'Think: is the data right, where exactly did it drop, what is it compared with, and who can explain why?', crit: [
+        { d: 'tech', t: R(/\b(data|accura\w*|valid\w*|quality|correct|reliable|clean\w*|reconcil\w*|reports?)\b/i), ok: 'You would check the data first.', no: 'Check the data is accurate before drawing conclusions.' },
+        { d: 'tech', t: R(/\b(break\w* (it )?down|segment\w*|by (product|region|channel|customer|store|month|week|category)|products?|region\w*|channels?|customers?|cohorts?|slice\w*)\b/i), ok: 'You would break the drop down into segments.', no: 'Break it down by product, region, channel or customer to find where it dropped.' },
+        { d: 'tech', t: R(/\b(compar\w*|last year|previous|trends?|baseline|benchmark\w*|season\w*|year.on.year|month.on.month)\b/i), ok: 'You would compare with a baseline.', no: 'Compare with last year or previous months to see if it is unusual.' },
+        { d: 'prob', t: R(/\b(hypothes\w*|root cause|why|cause\w*|reasons?|drivers?|factors?)\b/i), ok: 'You would look for the cause, not just the number.', no: 'Form hypotheses about why it dropped, then test them.' },
+        { d: 'prob', t: R(/\b(talk to|speak to|ask|sales team|marketing|stakeholders?|managers?|interview\w*|feedback)\b/i), ok: 'You would involve the people who know the business.', no: 'Talk to sales and marketing to add context the numbers cannot give.' },
+        { d: 'prob', t: NOT(/\b(nothing we can do|market is bad|just the economy|nothing can be done)\b/i), ok: 'You did not jump to a conclusion.', no: 'Avoid blaming the market without evidence. Start with the numbers.' }] },
+      { short: 'Conflicting stakeholders', ask: 'Two stakeholders want opposite things. Sales wants a report this week, even if rough. Finance wants it fully validated, which takes a month. How do you handle it?', dims: ['tech', 'prob'], hint: 'Think about their underlying goals, how you would prioritise, and how you would get an agreed decision on record.', crit: [
+        { d: 'tech', t: R(/\b(understand\w*|underlying|why|needs?|goals?|interests?|concerns?)\b/i), ok: 'You would find out each side\'s real needs.', no: 'Start by understanding why each stakeholder wants what they want.' },
+        { d: 'tech', t: R(/\b(moscow|prioriti[sz]\w*|must have|should have|trade.?off\w*|impact|value|risk|criteria|phase\w*|mvp)\b/i), ok: 'You would prioritise using clear criteria.', no: 'Prioritise with a method such as MoSCoW, or by value and risk. Consider phasing the work.' },
+        { d: 'tech', t: R(/\b(document\w*|decision|sign.?off|agree\w*|record|sponsor|escalat\w*|log)\b/i), ok: 'You would record the agreed decision.', no: 'Document the decision and get sign-off, escalating to the sponsor if needed.' },
+        { d: 'prob', t: R(/\b(meeting|workshop|facilitat\w*|bring (them )?together|discuss\w*|negotiat\w*|compromis\w*|common ground|options?)\b/i), ok: 'You would bring them together to find a compromise.', no: 'Facilitate a conversation and offer options, such as a rough report now and a validated one later.' },
+        { d: 'prob', t: R(/\b(data|evidence|numbers|cost|impact|metrics?|facts?)\b/i), ok: 'You would use evidence, not opinion.', no: 'Use facts such as cost, risk and impact to guide the choice.' },
+        { d: 'prob', t: NOT(/\b(pick a side|side with|whoever|the loudest|just do what the (boss|manager))\b/i), ok: 'You stayed neutral and fair.', no: 'Do not simply side with one person. Stay neutral and work to a shared outcome.' }] }];
+    const se = [
+      { short: 'Bug in production', ask: 'A feature works on your laptop but fails in production for some users. How do you investigate?', dims: ['tech', 'prob'], hint: 'Think: how do you reproduce it, where do you look, what differs between environments, and how do you stop it happening again?', crit: [
+        { d: 'tech', t: R(/\b(reproduc\w*|steps to|which users|error messages?|screenshots?|conditions?|when it happens)\b/i), ok: 'You would reproduce the problem and gather details.', no: 'First reproduce it and collect details: which users, what error, what steps.' },
+        { d: 'tech', t: R(/\b(logs?|logging|monitor\w*|stack ?trace|metrics?|sentry|console|network tab|debugger|breakpoint)\b/i), ok: 'You would use logs and monitoring.', no: 'Check logs, error tracking and monitoring for evidence.' },
+        { d: 'tech', t: R(/\b(environment\w*|config\w*|env(ironment)? vars?|versions?|dependenc\w*|database|data|differences?|staging|deploy\w*)\b/i), ok: 'You would compare production with your local setup.', no: 'Compare environments: configuration, versions, dependencies and data.' },
+        { d: 'prob', t: R(/\b(isolat\w*|narrow\w*|hypothes\w*|bisect\w*|binary search|rule out|root cause|one change at a time)\b/i), ok: 'You would isolate the cause methodically.', no: 'Narrow it down: form a hypothesis, change one thing at a time, find the root cause.' },
+        { d: 'prob', t: R(/\b(test\w*|regression|verify|fix\w*|patch|rollback|roll back|hotfix)\b/i), ok: 'You would fix it and verify the fix.', no: 'Fix it, test it, and consider a rollback or hotfix if users are affected.' },
+        { d: 'prob', t: R(/\b(prevent\w*|alert\w*|post.?mortem|document\w*|add (a )?test|so (it|this) does not|monitor\w*)\b/i), ok: 'You would prevent it from happening again.', no: 'Finish by preventing a repeat: add a test, an alert and a short write-up.' }] },
+      { short: 'Design a simple API', ask: 'Design a simple REST API for a to-do app. What endpoints, data and checks would you include?', dims: ['tech', 'prob'], hint: 'Think: endpoints and HTTP methods, what you store, validation and error codes, who can access what.', crit: [
+        { d: 'tech', t: R(/\b(get|post|put|patch|delete|endpoints?|routes?|rest\w*|crud)\b|\/todos?/i), ok: 'You described endpoints and HTTP methods.', no: 'List endpoints with HTTP methods, such as GET /todos and POST /todos.' },
+        { d: 'tech', t: R(/\b(tables?|database|schema|models?|fields?|columns?|title|completed|user_?id|postgres\w*|sql|mongo\w*|json)\b/i), ok: 'You described the data you would store.', no: 'Describe the data model: fields such as id, title, completed and owner.' },
+        { d: 'tech', t: R(/\b(validat\w*|status codes?|400|404|401|errors?|sanitis\w*|sanitiz\w*|input)\b/i), ok: 'You included validation and error handling.', no: 'Add input validation and proper status codes (400, 401, 404).' },
+        { d: 'prob', t: R(/\b(auth\w*|login|tokens?|jwt|sessions?|permissions?|owner\w*)\b/i), ok: 'You considered authentication and access.', no: 'Consider who can see and change a to-do: authentication and ownership.' },
+        { d: 'prob', t: R(/\b(pagination|paginat\w*|index\w*|cach\w*|rate limit\w*|scal\w*|version\w*|layers?|separate)\b/i), ok: 'You thought about structure and growth.', no: 'Mention growth and structure: pagination, indexes, versioning or rate limiting.' },
+        { d: 'prob', t: R(/\b(test\w*|document\w*|swagger|openapi|postman)\b/i), ok: 'You would test and document the API.', no: 'Say how you would test and document it, for example OpenAPI or automated tests.' }] },
+      { short: 'Code quality and testing', ask: 'How do you make sure the code you write is correct and easy for others to maintain?', dims: ['tech', 'prob'], hint: 'Think: tests, code review and Git, readable code, and automation.', crit: [
+        { d: 'tech', t: R(/\b(unit tests?|tests?|testing|tdd|integration|jest|pytest|coverage)\b/i), ok: 'You rely on automated tests.', no: 'Mention testing: unit and integration tests that run automatically.' },
+        { d: 'tech', t: R(/\b(code reviews?|pull requests?|PRs?|git|branch\w*|commits?|version control|peer)\b/i), ok: 'You use version control and code review.', no: 'Mention Git workflow and code review through pull requests.' },
+        { d: 'tech', t: R(/\b(readab\w*|clean|naming|names?|comments?|refactor\w*|small functions?|structure|conventions?|lint\w*|format\w*|documentation)\b/i), ok: 'You write readable, well-structured code.', no: 'Mention readability: clear names, small functions, conventions and documentation.' },
+        { d: 'prob', t: R(/\b(ci|cd|pipelines?|automat\w*|github actions|lint\w*|build)\b/i), ok: 'You would automate checks.', no: 'Automate checks with a CI pipeline (tests and linting on every push).' },
+        { d: 'prob', t: R(/\b(bugs?|feedback|learn\w*|improv\w*|retro\w*|lessons?)\b/i), ok: 'You learn from bugs and feedback.', no: 'Show you learn from bugs and review feedback to improve.' },
+        { d: 'prob', t: R(/\b(trade.?off\w*|simple\w*|complex\w*|technical debt|deadlines?|priorit\w*|balanc\w*)\b/i), ok: 'You weigh trade-offs such as speed and quality.', no: 'Acknowledge trade-offs: simplicity, deadlines and technical debt.' }] }];
+    return [intro, hire, problem].concat(key === 'ba' ? ba : se, [feedback, ask]);
+  }
   function evaluate(q, text) {
     const t = text.trim(), n = (t.match(/\S+/g) || []).length, sum = {}, tot = {}; let pass = 0, all = 0; const ok = [], no = [];
     q.dims.forEach((d) => { sum[d] = 0; tot[d] = 0; });
@@ -225,6 +285,8 @@
     return { pts, quality, ok, no };
   }
   /*EVAL-END*/
+  let ROLE = ROLES.ba, QUESTIONS = buildQuestions('ba'), picked = false;
+  const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
   /* ═══════════ State ═══════════ */
   const S = { gen: 0, voice: true };
@@ -402,7 +464,7 @@
     bubble = makePanel(world, { w: 3.2, h: 1.0, x: 0, y: 2.2, z: -0.5, ppm: 400, state: bubbleState, draw: (ctx, W, H, s) => {
       const note = s.mode === 'note', col = note ? C.gold : C.ocean;
       shadowCard(ctx, 14, 10, W - 28, H - 40, 28, C.paper, col, 6); ctx.save(); rr(ctx, 14, 10, W - 28, H - 40, 28); ctx.clip(); ctx.fillStyle = col; ctx.fillRect(0, 0, W, 54); ctx.restore();
-      ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; setFont(ctx, 26, 800); ctx.fillStyle = note ? C.deep : '#fff'; ctx.fillText(note ? 'COACH\'S NOTE' : 'MS MOKOENA, HEAD OF ANALYTICS', 38, 33);
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; setFont(ctx, 26, 800); ctx.fillStyle = note ? C.deep : '#fff'; ctx.fillText(note ? 'COACH\'S NOTE' : ROLE.panel, 38, 33);
       if (note && s.quality) { const t = s.quality.toUpperCase(), col2 = s.quality === 'strong' ? C.green : s.quality === 'okay' ? '#E09A1A' : C.coral; setFont(ctx, 24, 800); const w = ctx.measureText(t).width + 36; rr(ctx, W - 46 - w, 12, w, 40, 20); ctx.fillStyle = '#fff'; ctx.fill(); ctx.fillStyle = col2; ctx.textAlign = 'center'; ctx.fillText(t, W - 46 - w / 2, 33); }
       const txt = note ? s.note : s.text, fs = txt.length > 230 ? 30 : txt.length > 160 ? 36 : 44;
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = C.ink; setFont(ctx, fs, 700); wrap(ctx, txt, 38, 82 + fs, W - 80, Math.round(fs * 1.2));
@@ -505,14 +567,14 @@
     if (S.ended) return; S.phase = 'done'; S.ended = true; hideAnswerBox(); hideFeedback(); clearCards(); const r = results(); S.result = r;
     $('o-bars').innerHTML = Object.keys(DIMS).map((d) => `<div class="bar"><span>${DIMS[d]}</span><div class="track"><div class="fill" data-w="${r.pct[d]}"></div></div><span class="pct">${r.pct[d]}%</span></div>`).join('');
     $('o-overall').textContent = r.overall + '%'; $('o-rec').textContent = r.rec;
-    $('o-tips').innerHTML = `<b>Your strongest practice area:</b> ${DIMS[r.best]}.<br><br><b>Your development priority:</b> ${DIMS[r.focus]}.<br>${TIPS[r.focus]}<br><br><b>How to improve:</b> Practise again using a real example from your education, projects, volunteering or work. Open each question below to see your answer and what to improve.<br><br><b>Remember:</b> This report reflects your answers in one practice scenario, using a simple checklist. It is a learning guide, not a measure of your worth or potential.`;
+    $('o-tips').innerHTML = `<b>Role practised:</b> ${ROLE.title}.<br><br><b>Your strongest practice area:</b> ${DIMS[r.best]}.<br><br><b>Your development priority:</b> ${DIMS[r.focus]}.<br>${TIPS[r.focus]}<br><br><b>How to improve:</b> Practise again using a real example from your education, projects, volunteering or work. Open each question below to see your answer and what to improve.<br><br><b>Remember:</b> This report reflects your answers in one practice scenario, using a simple checklist. It is a learning guide, not a measure of your worth or potential.`;
     $('o-qs').innerHTML = S.answers.map((a) => `<details><summary><span>Q${a.i + 1}. ${esc(QUESTIONS[a.i].short)}</span><span class="${a.q}">${a.q === 'strong' ? 'Strong' : a.q === 'okay' ? 'Okay' : 'Weak'}</span></summary><p class="ans">${esc(a.text)}</p>${a.no.slice(0, 2).map((x) => `<p class="imp">&#10140; ${esc(x)}</p>`).join('')}</details>`).join('');
     $('outro').classList.remove('hidden'); requestAnimationFrame(() => setTimeout(() => document.querySelectorAll('.fill').forEach((f) => { f.style.width = f.dataset.w + '%'; }), 80));
     sfx.win(); updateHud(); closingInterview(); if (scene.is('vr-mode')) showEnd3D(r);
   }
   function downloadReport() {
     const r = S.result; if (!r) return;
-    const L = ['INTERVIEW READY XR - PRACTICE REPORT', 'Role: Junior Business Analyst, Nova Analytics (fictional)', 'Practice score: ' + r.overall + '% (' + r.rec + ')', ''].concat(Object.keys(DIMS).map((d) => DIMS[d] + ': ' + r.pct[d] + '%'), ['']);
+    const L = ['INTERVIEW READY XR - PRACTICE REPORT', 'Role: ' + ROLE.title + ', Nova Analytics (fictional)', 'Practice score: ' + r.overall + '% (' + r.rec + ')', ''].concat(Object.keys(DIMS).map((d) => DIMS[d] + ': ' + r.pct[d] + '%'), ['']);
     S.answers.forEach((a) => { L.push('Q' + (a.i + 1) + '. ' + QUESTIONS[a.i].ask, 'Your answer: ' + a.text, 'Rating: ' + a.q); a.ok.forEach((x) => L.push('  + ' + x)); a.no.forEach((x) => L.push('  - ' + x)); L.push(''); });
     const url = URL.createObjectURL(new Blob([L.join('\n')], { type: 'text/plain' })), el = document.createElement('a'); el.href = url; el.download = 'interview-practice-report.txt'; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
@@ -542,7 +604,7 @@
   function arrived() { if (S.phase !== 'walk') return; S.phase = 'greet'; greet(); }
   function greet() {
     S.phase = 'greeting'; updateHud();
-    say('Hello, and welcome to Nova Analytics. I am Thandi Mokoena. Thank you for meeting with me today. I will ask you six questions. Please answer each one in your own words, using real examples from your own experience. I will give you feedback after every answer. Let us begin.', () => { if (S.phase === 'greeting') showQuestion(0); });
+    say(`Hello, and welcome to Nova Analytics. I am Lindiwe Dlomo, and I will be interviewing you for the ${ROLE.title} position. Thank you for meeting with me today. I will ask you ${NUM[QUESTIONS.length]} questions. Please answer each one in your own words, using real examples from your own experience. I will give you feedback after every answer. Let us begin.`, () => { if (S.phase === 'greeting') showQuestion(0); });
   }
 
   /* ═══════════ Build / start / restart ═══════════ */
@@ -552,7 +614,8 @@
     buildRoom(); buildInterviewer(); buildBubble(); bubble.redraw({ mode: 'ask', text: 'Please take a seat. We will begin in a moment.' });
   }
   function startGame() {
-    if (S.started) return; S.started = true; S.phase = 'walk'; unlockAudio(); $('intro').classList.add('hidden'); $('hud').classList.remove('hidden'); updateHud(); sfx.chime();
+    if (S.started) return; if (!picked) { setRole('ba'); toast('No role was chosen, so the Business Analyst interview was selected.', 4500); }
+    S.started = true; S.phase = 'walk'; unlockAudio(); $('intro').classList.add('hidden'); $('hud').classList.remove('hidden'); updateHud(); sfx.chime();
     if (!synth) toast('Voice is not supported in this browser. Captions are shown in the speech bubble.', 5000);
     if (scene.is('vr-mode')) { rig.object3D.position.z = SEAT_Z; arrived(); } else rig.setAttribute('walk-in', 'active', true);
   }
@@ -570,10 +633,25 @@
   $('btn-sound').addEventListener('click', () => { muted = !muted; $('btn-sound').textContent = muted ? 'Sound: off' : 'Sound: on'; $('btn-sound').setAttribute('aria-pressed', String(!muted)); });
   $('btn-voice').addEventListener('click', () => { S.voice = !S.voice; $('btn-voice').textContent = S.voice ? 'Voice: on' : 'Voice: off'; $('btn-voice').setAttribute('aria-pressed', String(S.voice)); if (!S.voice) stopTalking(); });
   $('ab-mic').addEventListener('click', toggleDictation); $('ab-send').addEventListener('click', submit);
+  function setRole(key) {
+    ROLE = ROLES[key]; picked = true; QUESTIONS = buildQuestions(key); DIMS.tech = ROLE.tech; TIPS.tech = ROLE.techTip;
+    $('hud-role').textContent = ROLE.title + ', Nova Analytics';
+    document.querySelectorAll('.rolecard').forEach((b) => { const on = b.dataset.role === key; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+    const be = $('btn-enter'); be.disabled = false; be.textContent = 'Walk into the interview'; updateHud();
+  }
+  function toIntro() {
+    S.gen++; stopTalking(); stopFacialAnimations(); stopDictation(); clearTimeout(toastTimer); freshState(); hideAnswerBox(); hideFeedback();
+    $('outro').classList.add('hidden'); $('hud').classList.add('hidden'); $('help').classList.add('hidden'); $('toast').className = '';
+    rig.setAttribute('walk-in', 'active', false); buildAll(); rig.object3D.position.set(0, 0, START_Z); picked = false;
+    document.querySelectorAll('.rolecard').forEach((b) => { b.classList.remove('on'); b.setAttribute('aria-checked', 'false'); });
+    const be = $('btn-enter'); be.disabled = true; be.textContent = 'Choose a role to begin'; $('intro').classList.remove('hidden'); updateHud();
+  }
+  document.querySelectorAll('.rolecard').forEach((b) => b.addEventListener('click', () => setRole(b.dataset.role)));
+  $('btn-switch').addEventListener('click', toIntro);
   function boot() { buildAll(); updateHud(); }
   if (scene.hasLoaded) boot(); else scene.addEventListener('loaded', boot);
 
-  window.OP = { S, REG, QUESTIONS, startGame, restart, results, finish, evaluate,
+  window.OP = { S, REG, get QUESTIONS() { return QUESTIONS; }, setRole, startGame, restart, results, finish, evaluate,
     skipWalk() { rig.setAttribute('walk-in', 'active', false); rig.object3D.position.z = SEAT_Z; arrived(); },
     answer(text) { if (S.phase !== 'ask') return false; setDraft(text); submit(); return true; }, next() { advance(); },
     click(label) { const el = REG.find((e) => e.opLabel === label && e.parentNode); if (!el) return false; el.emit('click'); return true; },
